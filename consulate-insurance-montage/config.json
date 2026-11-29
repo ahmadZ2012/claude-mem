@@ -140,27 +140,6 @@
           }
         }
       ]
-    },
-    {
-      "title": "لقطات مصورة",
-      "subtitle": "مقاطع من حفل التوقيع",
-      "caption_kicker": "لقطات مصورة",
-      "caption_title": "من حفل التوقيع",
-      "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
-      "items": [
-        {
-          "file": "media/3_videos/WA0122.mp4",
-          "in": 0.0,
-          "out": 9.4,
-          "volume": 0.6
-        },
-        {
-          "file": "media/3_videos/WA0118.mp4",
-          "in": 0.0,
-          "out": 5.45,
-          "volume": 0.6
-        }
-      ]
     }
   ],
   "ending_line1": "شكراً لحسن المتابعة",
