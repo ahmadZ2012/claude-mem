@@ -1,0 +1,158 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "build_dir": "build_vertical_clips",
+  "output": "montage_vertical_with_clips.mp4",
+  "sections": [
+    {
+      "card": false,
+      "title": "توقيع الاتفاقية",
+      "caption_kicker": "توقيع الاتفاقية",
+      "caption_title": "توقيع عقد التأمين الطبي",
+      "caption_sub": "مع مندوب شركة التأمين",
+      "items": [
+        {
+          "file": "media/1_agreement/01.jpg",
+          "seconds": 4.2,
+          "focus": {
+            "fx": 0.46,
+            "fy": 0.4
+          },
+          "caption_title": "سعادة القنصل العام السيد الشيخ الحضرامي الشيخ أحمد أبو المعالي",
+          "caption_sub": "أثناء توقيع عقد التأمين الطبي مع مندوب شركة التأمين"
+        },
+        {
+          "file": "media/1_agreement/02.jpg",
+          "seconds": 3.6,
+          "focus": {
+            "fx": 0.45,
+            "fy": 0.41
+          }
+        },
+        {
+          "file": "media/1_agreement/03.jpg",
+          "seconds": 3.6
+        },
+        {
+          "file": "media/1_agreement/04.jpg",
+          "seconds": 3.6
+        }
+      ]
+    },
+    {
+      "title": "من أجواء الحفل",
+      "subtitle": "لقطات من حفل التوقيع",
+      "caption_kicker": "من أجواء الحفل",
+      "caption_title": "حفل توقيع عقد التأمين الطبي",
+      "caption_sub": "بحضور موظفي وعمال القنصلية العامة",
+      "items": [
+        {
+          "file": "media/2_ceremony/01.jpg",
+          "seconds": 3.4
+        },
+        {
+          "file": "media/2_ceremony/02.jpg",
+          "seconds": 3.4,
+          "focus": {
+            "fx": 0.42,
+            "fy": 0.43
+          }
+        },
+        {
+          "file": "media/2_ceremony/03.jpg",
+          "seconds": 4.2
+        }
+      ]
+    },
+    {
+      "title": "كلمات بالمناسبة",
+      "subtitle": "كلمات وانطباعات بمناسبة توقيع عقد التأمين الطبي",
+      "caption_kicker": "كلمات بالمناسبة",
+      "caption_title": "كلمة بمناسبة توقيع عقد التأمين الطبي",
+      "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
+      "items": [
+        {
+          "file": "media/3_videos/WA0134.mp4",
+          "in": 0.0,
+          "out": 47.1,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "السيد محمد عبدولي",
+          "caption_sub": "محاسب القنصلية",
+          "no_zoom": true
+        },
+        {
+          "file": "media/3_videos/WA0129.mp4",
+          "in": 0.0,
+          "out": 44.6,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "محمد عبدالله زيدان",
+          "caption_sub": "نائب القنصل"
+        },
+        {
+          "file": "media/3_videos/WA0130.mp4",
+          "in": 0.0,
+          "out": 110.5,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "محمد محفوظ عبادي",
+          "caption_sub": "نائب القنصل"
+        },
+        {
+          "file": "media/3_videos/WA0126.mp4",
+          "in": 0.0,
+          "out": 21.2,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "يحى ولد ختي",
+          "caption_sub": "إداري القنصلية"
+        },
+        {
+          "file": "media/3_videos/WA0127.mp4",
+          "in": 0.0,
+          "out": 25.7,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "محمد سيد الأمين",
+          "caption_sub": "موظف القنصلية"
+        },
+        {
+          "file": "media/3_videos/WA0128.mp4",
+          "in": 0.0,
+          "out": 35.35,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "ثوبان ولد عبيد",
+          "caption_sub": "موظف القنصلية",
+          "focus": {
+            "fx": 0.48,
+            "fy": 0.53,
+            "fh": 0.11
+          }
+        }
+      ]
+    },
+    {
+      "title": "لقطات مصورة",
+      "subtitle": "مقاطع من حفل التوقيع",
+      "caption_kicker": "لقطات مصورة",
+      "caption_title": "من حفل التوقيع",
+      "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
+      "items": [
+        {
+          "file": "media/3_videos/WA0122.mp4",
+          "in": 0.0,
+          "out": 9.4,
+          "volume": 0.6
+        },
+        {
+          "file": "media/3_videos/WA0118.mp4",
+          "in": 0.0,
+          "out": 5.45,
+          "volume": 0.6
+        }
+      ]
+    }
+  ]
+}
