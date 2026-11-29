@@ -111,10 +111,18 @@ def build_timeline(cfg):
             it["focus_resolved"] = focus
             speech = it.get("speech", False)
             zoom = 0.2 if recap else (0.16 if speech else 0.1)
+            box = CENTER_RECT if recap else FRAMED_RECT
+            if it.get("no_zoom"):
+                # whole frame, no crop and no zoom, fitted inside the media box
+                s = min(box["w"] / w, box["h"] / h)
+                rw, rh = int(w * s) // 2 * 2, int(h * s) // 2 * 2
+                rect = {"x": box["x"] + (box["w"] - rw) // 2, "y": box["y"] + (box["h"] - rh) // 2, "w": rw, "h": rh}
+                crop = {"cw": w // 2 * 2, "ch": h // 2 * 2, "x0": 0, "y0": 0, "ox": 0.5, "oy": 0.5, "zoom": 0.0}
+            else:
+                rect, crop = box, video_crop(w, h, focus, speech, zoom, box)
             base.update({"kind": "video", "dur": dur, "in": it["in"], "out": it["out"],
                          "volume": it.get("volume", 1.0), "speech": speech,
-                         "layout": "framed", "rect": CENTER_RECT if recap else FRAMED_RECT,
-                         "crop": video_crop(w, h, focus, speech, zoom, CENTER_RECT if recap else FRAMED_RECT)})
+                         "layout": "framed", "rect": rect, "crop": crop})
         else:
             with Image.open(path) as im:
                 w, h = im.size

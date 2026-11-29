@@ -87,16 +87,12 @@
           "speech": true,
           "caption_title": "السيد محمد عبدولي",
           "caption_sub": "محاسب القنصلية",
-          "focus": {
-            "fx": 0.303,
-            "fy": 0.452,
-            "fh": 0.067
-          }
+          "no_zoom": true
         },
         {
           "file": "media/3_videos/WA0129.mp4",
           "in": 0.0,
-          "out": 11.3,
+          "out": 44.6,
           "volume": 1.0,
           "speech": true,
           "caption_title": "محمد عبدالله زيدان",
@@ -105,7 +101,7 @@
         {
           "file": "media/3_videos/WA0130.mp4",
           "in": 0.0,
-          "out": 11.95,
+          "out": 110.5,
           "volume": 1.0,
           "speech": true,
           "caption_title": "محمد محفوظ عبادي",
@@ -113,17 +109,17 @@
         },
         {
           "file": "media/3_videos/WA0126.mp4",
-          "in": 0.6,
-          "out": 10.6,
+          "in": 0.0,
+          "out": 21.2,
           "volume": 1.0,
           "speech": true,
           "caption_title": "يحى ولد ختي",
-          "caption_sub": "موظف القنصلية"
+          "caption_sub": "إداري القنصلية"
         },
         {
           "file": "media/3_videos/WA0127.mp4",
-          "in": 0.2,
-          "out": 12.4,
+          "in": 0.0,
+          "out": 25.7,
           "volume": 1.0,
           "speech": true,
           "caption_title": "محمد سيد الأمين",
@@ -131,8 +127,8 @@
         },
         {
           "file": "media/3_videos/WA0128.mp4",
-          "in": 0.5,
-          "out": 12.9,
+          "in": 0.0,
+          "out": 35.35,
           "volume": 1.0,
           "speech": true,
           "caption_title": "ثوبان ولد عبيد",
