@@ -59,7 +59,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
 #fullShade { position: absolute; inset: 0; display: none; background: linear-gradient(0deg, rgba(3,30,15,.92) 0%, rgba(3,30,15,.55) 30%, rgba(3,30,15,0) 55%); }
 
 #panel { position: absolute; display: none; }
-#panel.framed { right: 120px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; }
+#panel.framed { right: 90px; top: 0; bottom: 0; width: 720px; display: flex; flex-direction: column; justify-content: center; }
 #panel.full { right: 110px; left: 110px; bottom: 80px; }
 #pKicker { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 700; color: var(--gold2); }
 #pKickerBar { height: 4px; width: 80px; background: var(--gold); }
@@ -108,7 +108,6 @@ html, body { margin: 0; padding: 0; background: transparent; }
 
   <div id="card" class="layer">
     <div id="cardWrap" class="abs">
-      <div id="cardNum"></div>
       <div id="cardLine"></div>
       <div id="cardTitle" class="goldtxt shadowed"></div>
       <div id="cardSub"></div>
@@ -263,12 +262,9 @@ function renderCard(item, t) {
   $("card").style.display = "block";
   setBg(t, 1.06 + .05 * (u / item.dur), "linear-gradient(270deg, rgba(2,25,12,.55) 0%, rgba(2,25,12,.15) 60%, rgba(2,25,12,.35) 100%)");
   drawParticles(t, .8);
-  $("cardNum").textContent = item.number;
   $("cardTitle").textContent = item.title;
   $("cardSub").textContent = item.subtitle;
-  const n = eOut(lin(u, .3, .9));
-  $("cardNum").style.opacity = n; $("cardNum").style.transform = `translateY(${(1 - n) * 60}px)`;
-  $("cardLine").style.width = `${eOut(lin(u, .45, 1.1)) * 460}px`;
+  $("cardLine").style.width = `${eOut(lin(u, .25, .9)) * 460}px`;
   const r = eOut(lin(u, .55, 1.3));
   $("cardTitle").style.clipPath = `inset(-20px 0 -20px ${(1 - r) * 100}%)`;
   $("cardTitle").style.transform = `translateX(${(1 - r) * -40}px)`;
@@ -294,10 +290,17 @@ function renderMedia(item, t) {
     box.style.display = "block";
     const r = framed ? item.rect : { x: 0, y: 0, w: W, h: H };
     Object.assign(box.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
-    const p = u / item.dur;
-    const z = item.zoomIn ? 1.0 + .1 * p : 1.1 - .1 * p;
-    const px = (item.panX || 0) * (p - .5) * 30;
-    box.firstElementChild.style.transform = `scale(${z}) translateX(${px}px)`;
+    const im = box.firstElementChild;
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    const sc = Math.max(r.w / iw, r.h / ih);
+    const dw = iw * sc, dh = ih * sc;
+    const fxp = item.fx * dw, fyp = item.fy * dh;
+    const left = clamp(r.w * .5 - fxp, r.w - dw, 0), top = clamp(r.h * .42 - fyp, r.h - dh, 0);
+    Object.assign(im.style, { width: dw + "px", height: dh + "px", left: left + "px", top: top + "px", objectFit: "fill",
+      transformOrigin: `${fxp}px ${fyp}px` });
+    const p = eInOut(clamp(u / item.dur));
+    const z = item.zoomIn ? 1.0 + item.zoom * p : 1.0 + item.zoom * (1 - p);
+    im.style.transform = `scale(${z})`;
   }
   // frame
   const F = $("frame");
@@ -316,13 +319,12 @@ function renderMedia(item, t) {
   $("pKicker").style.opacity = k; $("pKickerBar").style.width = `${k * 80}px`;
   $("pTitle").style.opacity = ti; $("pTitle").style.transform = `translateX(${(1 - ti) * -50}px)`;
   $("pSub").style.opacity = su; $("pSub").style.transform = `translateY(${(1 - su) * 20}px)`;
-  let dots = "";
-  for (let i = 0; i < item.count; i++) dots += `<div class="dot ${i === item.index ? "on" : ""}"></div>`;
-  $("pCount").innerHTML = `<span>${AR(item.index + 1)} / ${AR(item.count)}</span>${dots}`;
-  $("pCount").style.opacity = framed ? su : 0;
+  $("pCount").style.display = "none";
+  if (item.recap) { P.style.display = "none"; $("fullShade").style.display = "none"; }
   // watermark
-  $("wm").style.display = framed ? "none" : "flex";
-  $("wm").style.opacity = lin(u, .3, .9);
+  $("wm").style.display = "flex";
+  $("wmTxt").style.display = item.recap ? "none" : "block";
+  $("wm").style.opacity = item.recap ? 1 : lin(u, .3, .9);
 }
 
 function renderEnding(item, t) {
@@ -349,9 +351,8 @@ function renderEnding(item, t) {
 function drawTransition(t) {
   const c = $("trans"), g = c.getContext("2d");
   g.clearRect(0, 0, W, H);
-  const D = TL.transition;
-  let cut = null;
-  for (const cc of TL.cuts) if (Math.abs(t - cc) <= D / 2) { cut = cc; break; }
+  let cut = null, D = 1;
+  for (const cc of TL.cuts) if (Math.abs(t - cc.t) <= cc.d / 2) { cut = cc.t; D = cc.d; break; }
   if (cut === null) return;
   const p = (t - (cut - D / 2)) / D;
   const Rmax = Math.hypot(W, H) / 2 + 40;

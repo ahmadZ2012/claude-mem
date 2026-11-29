@@ -12,25 +12,26 @@
   "intro_seconds": 9.5,
   "card_seconds": 2.6,
   "transition_seconds": 1.0,
+  "recap_transition_seconds": 0.6,
   "ending_seconds": 7.5,
 
   "sections": [
     {
-      "number": "01",
+      "card": false,
       "title": "توقيع الاتفاقية",
-      "subtitle": "سعادة القنصل العام ومندوب شركة التأمين",
       "caption_kicker": "توقيع الاتفاقية",
-      "caption_title": "سعادة القنصل العام السيد الشيخ الحضرامي الشيخ أحمد أبو المعالي",
-      "caption_sub": "مع مندوب شركة التأمين أثناء توقيع عقد التأمين الطبي",
+      "caption_title": "توقيع عقد التأمين الطبي",
+      "caption_sub": "مع مندوب شركة التأمين",
       "items": [
-        {"file": "media/1_agreement/01.jpg", "seconds": 3.8},
-        {"file": "media/1_agreement/02.jpg", "seconds": 3.8},
-        {"file": "media/1_agreement/03.jpg", "seconds": 3.8},
-        {"file": "media/1_agreement/04.jpg", "seconds": 3.8}
+        {"file": "media/1_agreement/01.jpg", "seconds": 4.2, "focus": {"fx": 0.46, "fy": 0.40},
+         "caption_title": "سعادة القنصل العام السيد الشيخ الحضرامي الشيخ أحمد أبو المعالي",
+         "caption_sub": "أثناء توقيع عقد التأمين الطبي مع مندوب شركة التأمين"},
+        {"file": "media/1_agreement/02.jpg", "seconds": 3.6, "focus": {"fx": 0.45, "fy": 0.41}},
+        {"file": "media/1_agreement/03.jpg", "seconds": 3.6},
+        {"file": "media/1_agreement/04.jpg", "seconds": 3.6}
       ]
     },
     {
-      "number": "02",
       "title": "من أجواء الحفل",
       "subtitle": "لقطات من حفل التوقيع",
       "caption_kicker": "من أجواء الحفل",
@@ -38,14 +39,27 @@
       "caption_sub": "بحضور موظفي وعمال القنصلية العامة",
       "items": [
         {"file": "media/2_ceremony/01.jpg", "seconds": 3.4},
-        {"file": "media/2_ceremony/02.jpg", "seconds": 3.4},
+        {"file": "media/2_ceremony/02.jpg", "seconds": 3.4, "focus": {"fx": 0.42, "fy": 0.43}},
         {"file": "media/2_ceremony/03.jpg", "seconds": 4.2}
       ]
     },
     {
-      "number": "03",
+      "title": "كلمات بالمناسبة",
+      "subtitle": "كلمات وانطباعات بمناسبة توقيع عقد التأمين الطبي",
+      "caption_kicker": "كلمات بالمناسبة",
+      "caption_title": "كلمة بمناسبة توقيع عقد التأمين الطبي",
+      "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
+      "items": [
+        {"file": "media/3_videos/WA0129.mp4", "in": 0.0, "out": 44.6, "volume": 1.0, "speech": true},
+        {"file": "media/3_videos/WA0130.mp4", "in": 0.0, "out": 101.2, "volume": 1.0, "speech": true},
+        {"file": "media/3_videos/WA0126.mp4", "in": 0.6, "out": 10.6, "volume": 1.0, "speech": true},
+        {"file": "media/3_videos/WA0127.mp4", "in": 0.2, "out": 12.4, "volume": 1.0, "speech": true},
+        {"file": "media/3_videos/WA0128.mp4", "in": 0.5, "out": 12.9, "volume": 1.0, "speech": true, "focus": {"fx": 0.48, "fy": 0.53, "fh": 0.11}}
+      ]
+    },
+    {
       "title": "لقطات مصورة",
-      "subtitle": "مقاطع من الحدث",
+      "subtitle": "مقاطع من حفل التوقيع",
       "caption_kicker": "لقطات مصورة",
       "caption_title": "من حفل التوقيع",
       "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
@@ -55,19 +69,10 @@
       ]
     },
     {
-      "number": "04",
-      "title": "كلمات بالمناسبة",
-      "subtitle": "انطباعات المستفيدين من عقد التأمين الطبي",
-      "caption_kicker": "كلمات بالمناسبة",
-      "caption_title": "كلمة بمناسبة توقيع عقد التأمين الطبي",
-      "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
-      "items": [
-        {"file": "media/3_videos/WA0126.mp4", "in": 0.6, "out": 10.6, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0127.mp4", "in": 0.2, "out": 12.4, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0128.mp4", "in": 0.5, "out": 12.9, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0129.mp4", "in": 0.0, "out": 8.9, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0130.mp4", "in": 0.0, "out": 12.1, "volume": 1.0, "speech": true}
-      ]
+      "recap": true,
+      "title": "أبرز اللحظات",
+      "subtitle": "توقيع عقد التأمين الطبي",
+      "item_seconds": 1.9
     }
   ],
 
@@ -75,9 +80,10 @@
   "ending_line2": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
 
   "music_file": "media/music.mp3",
-  "music_volume": 0.5,
+  "keyboard_file": "media/keyboard.mp3",
+  "music_gain": 0.5,
+  "keyboard_gain": 0.5,
   "music_duck_speech": 0.12,
   "music_duck_video": 0.75,
-  "keyboard_volume": 0.16,
   "whoosh_volume": 0.28
 }

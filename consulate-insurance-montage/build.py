@@ -37,20 +37,30 @@ def probe_size(path):
     return w, h
 
 
-def fit_rect(w, h, cfg):
-    """Rectangle for 'framed' media on the emblem side of the frame."""
-    W, H = cfg["width"], cfg["height"]
-    box_h, box_w = 860, 860
-    cx = int(W * 0.30)
-    s = min(box_w / w, box_h / h)
-    rw, rh = int(round(w * s / 2) * 2), int(round(h * s / 2) * 2)
-    return {"x": cx - rw // 2, "y": (H - rh) // 2, "w": rw, "h": rh}
+FRAMED_RECT = {"x": 60, "y": 40, "w": 1000, "h": 1000}
+CENTER_RECT = {"x": 460, "y": 40, "w": 1000, "h": 1000}
+
+
+def video_crop(w, h, focus, speech, zoom):
+    """Square crop (in source pixels) aimed at the faces, plus zoom origin inside it."""
+    base = min(w, h)
+    if speech:
+        side = int(max(400, min(base, focus["fh"] * h * 4.6)))
+    else:
+        side = base
+    cx = focus["fx"] * w
+    cy = focus["fy"] * h + (0.12 * side if speech else 0)
+    x0 = int(max(0, min(w - side, cx - side / 2)))
+    y0 = int(max(0, min(h - side, cy - side / 2)))
+    ox = max(0.0, min(1.0, (focus["fx"] * w - x0) / side))
+    oy = max(0.0, min(1.0, (focus["fy"] * h - y0) / side))
+    return {"side": side - side % 2, "x0": x0, "y0": y0, "ox": ox, "oy": oy, "zoom": zoom}
 
 
 def build_timeline(cfg):
-    T = cfg["transition_seconds"]
+    import faces
+    T, TR = cfg["transition_seconds"], cfg["recap_transition_seconds"]
     rnd = random.Random(7)
-    # --- intro typing schedule
     l1, l2 = cfg["title_line1"], cfg["title_line2"]
     t = 3.0
     times1 = []
@@ -71,43 +81,77 @@ def build_timeline(cfg):
     items, cuts = [], []
     cur = intro_dur
     uid = 0
-    for si, sec in enumerate(cfg["sections"]):
-        cuts.append(cur)
-        items.append({"kind": "card", "start": cur, "dur": cfg["card_seconds"], "number": sec["number"],
-                      "title": sec["title"], "subtitle": sec["subtitle"]})
-        cur += cfg["card_seconds"]
+    pool = []  # media for the recap
+
+    def add_media(path, sec, it, ii, n, recap=False):
+        nonlocal cur, uid
+        uid += 1
+        is_video = path.lower().endswith((".mp4", ".mov", ".m4v", ".webm", ".mkv", ".3gp"))
+        base = {"id": f"m{uid}", "start": cur, "index": ii, "count": n, "file": path, "recap": recap,
+                "kicker": it.get("caption_kicker", sec.get("caption_kicker", "")),
+                "ctitle": it.get("caption_title", sec.get("caption_title", "")),
+                "csub": it.get("caption_sub", sec.get("caption_sub", ""))}
+        if is_video:
+            w, h = probe_size(path)
+            dur = it["out"] - it["in"]
+            focus = it.get("focus_resolved") or dict(faces.focus_video(path, it["in"], it["out"]), **it.get("focus", {}))
+            focus.setdefault("fh", 0.08)
+            it["focus_resolved"] = focus
+            speech = it.get("speech", False)
+            zoom = 0.2 if recap else (0.16 if speech else 0.1)
+            base.update({"kind": "video", "dur": dur, "in": it["in"], "out": it["out"],
+                         "volume": it.get("volume", 1.0), "speech": speech,
+                         "layout": "framed", "rect": CENTER_RECT if recap else FRAMED_RECT,
+                         "crop": video_crop(w, h, focus, speech, zoom)})
+        else:
+            with Image.open(path) as im:
+                w, h = im.size
+            dur = it["seconds"]
+            focus = it.get("focus_resolved") or dict(faces.focus_photo(path), **it.get("focus", {}))
+            it["focus_resolved"] = focus
+            layout = "full" if (recap or w / h > 1.15) else "framed"
+            base.update({"kind": "photo", "dur": dur, "src": "../" + os.path.relpath(path, ROOT),
+                         "fx": focus["fx"], "fy": focus["fy"], "layout": layout,
+                         "zoom": 0.22 if recap else 0.14, "zoomIn": not (uid % 4 == 0 and not recap)})
+            if layout == "framed":
+                base["rect"] = FRAMED_RECT
+        items.append(base)
+        cur += dur
+        return base
+
+    for sec in cfg["sections"]:
+        if sec.get("recap"):
+            cuts.append({"t": cur, "d": T})
+            items.append({"kind": "card", "start": cur, "dur": cfg["card_seconds"],
+                          "title": sec["title"], "subtitle": sec.get("subtitle", "")})
+            cur += cfg["card_seconds"]
+            d = sec.get("item_seconds", 1.9)
+            for k, (p, s, it) in enumerate(pool):
+                cuts.append({"t": cur, "d": T if k == 0 else TR})
+                if "in" in it:
+                    span = it["out"] - it["in"]
+                    st = it["in"] + max(0.0, min(span - d, span * 0.35))
+                    rit = dict(it, **{"in": st, "out": st + d, "volume": 0.0, "speech": it.get("speech", False)})
+                else:
+                    rit = dict(it, seconds=d)
+                add_media(p, s, rit, k, len(pool), recap=True)
+                it["focus_resolved"] = rit.get("focus_resolved")
+            continue
+        if sec.get("card", True):
+            cuts.append({"t": cur, "d": T})
+            items.append({"kind": "card", "start": cur, "dur": cfg["card_seconds"],
+                          "title": sec["title"], "subtitle": sec.get("subtitle", "")})
+            cur += cfg["card_seconds"]
         n = len(sec["items"])
         for ii, it in enumerate(sec["items"]):
-            cuts.append(cur)
+            cuts.append({"t": cur, "d": T})
             path = os.path.join(ROOT, it["file"])
-            is_video = path.lower().endswith((".mp4", ".mov", ".m4v", ".webm", ".mkv", ".3gp"))
-            uid += 1
-            base = {"id": f"m{uid}", "start": cur, "index": ii, "count": n,
-                    "kicker": sec["caption_kicker"], "ctitle": sec["caption_title"], "csub": sec["caption_sub"],
-                    "file": path}
-            if is_video:
-                w, h = probe_size(path)
-                dur = it["out"] - it["in"]
-                base.update({"kind": "video", "dur": dur, "in": it["in"], "out": it["out"],
-                             "volume": it.get("volume", 1.0), "speech": it.get("speech", False)})
-            else:
-                with Image.open(path) as im:
-                    w, h = im.size
-                dur = it["seconds"]
-                base.update({"kind": "photo", "dur": dur, "src": "../" + it["file"],
-                             "zoomIn": uid % 2 == 1, "panX": 1 if uid % 3 == 0 else (-1 if uid % 3 == 1 else 0)})
-            aspect = w / h
-            if base["kind"] == "photo" and aspect > 1.15:
-                base["layout"] = "full"
-            else:
-                base["layout"] = "framed"
-                base["rect"] = fit_rect(w, h, cfg)
-            items.append(base)
-            cur += dur
-    cuts.append(cur)
+            add_media(path, sec, it, ii, n)
+            pool.append((path, sec, it))
+    cuts.append({"t": cur, "d": T})
     items.append({"kind": "ending", "start": cur, "dur": cfg["ending_seconds"]})
     total = cur + cfg["ending_seconds"]
-    return {"fps": cfg["fps"], "total": total, "transition": T, "intro": intro, "items": items, "cuts": cuts,
+    return {"fps": cfg["fps"], "total": total, "intro": intro, "items": items, "cuts": cuts,
             "logo": logo_rel, "background": "../media/background.png", "consulate_name": cfg["consulate_name"],
             "ending": {"line1": cfg["ending_line1"], "line2": cfg["ending_line2"]}}
 
@@ -245,75 +289,109 @@ def ramp_env(n, ranges, base, ramp=0.4):
     return env
 
 
+def rms(x):
+    return float(np.sqrt(np.mean(np.asarray(x) ** 2)) + 1e-12)
+
+
+def reference_levels(tl):
+    """Levels of the first cut (synth music at 0.5, synth clicks at 0.16), used as the 100% reference."""
+    rnd = random.Random(11)
+    ref_music = rms(synth_music(32.0, rnd) * 0.5)
+    n = int(SR * 8)
+    kb = np.zeros(n)
+    t0 = tl["intro"]["l1"]["times"][0]
+    for line in (tl["intro"]["l1"], tl["intro"]["l2"]):
+        for ch, ts in zip(line["text"], line["times"]):
+            c = key_click(rnd, ch == " ") * 0.16
+            s = int((ts - t0) * SR)
+            if s + len(c) < n:
+                kb[s:s + len(c)] += c
+    end = int((tl["intro"]["l2"]["times"][-1] - t0) * SR)
+    ref_kb = rms(kb[:end])
+    return ref_music, ref_kb
+
+
 def build_audio(cfg, tl, out_wav):
     total = tl["total"]
     n = int(total * SR) + SR
     mix = np.zeros((n, 2))
     rnd = random.Random(11)
+    # 100% reference = levels measured in the first delivered montage (RMS, dBFS)
+    ref_music, ref_kb = 10 ** (-16.1 / 20), 10 ** (-19.9 / 20)
 
-    # music
+    # ---- music (looped with crossfade), level = reference x music_gain
     mpath = os.path.join(ROOT, cfg["music_file"])
     if os.path.exists(mpath):
-        mus = load_audio(mpath)
-        reps = int(math.ceil(n / len(mus)))
-        mus = np.tile(mus, (reps, 1))[:n]
-        mus /= (np.max(np.abs(mus)) + 1e-9)
+        src = load_audio(mpath)
+        xf = int(3.0 * SR)
+        mus = src.copy()
+        while len(mus) < n:
+            ramp = np.linspace(0, 1, xf)[:, None]
+            mus[-xf:] = mus[-xf:] * (1 - ramp) + src[:xf] * ramp
+            mus = np.concatenate([mus, src[xf:]])
+        mus = mus[:n]
     else:
         mus = synth_music(n / SR, rnd)
+    mus *= ref_music / rms(mus[: int(min(len(mus), 60 * SR))]) * cfg["music_gain"]
     duck = []
     for it in tl["items"]:
-        if it["kind"] == "video":
+        if it["kind"] == "video" and it["volume"] > 0:
             duck.append((it["start"], it["start"] + it["dur"],
                          cfg["music_duck_speech"] if it["speech"] else cfg["music_duck_video"]))
-    env = ramp_env(n, duck, 1.0, 0.5)
+    env = ramp_env(n, duck, 1.0, 0.6)
     tt = np.arange(n) / SR
     env *= np.clip(tt / 1.5, 0, 1)
-    end_fade_start = total - 3.0
-    env *= np.clip(1 - (tt - end_fade_start) / 3.0, 0, 1)
-    mix += mus * env[:, None] * cfg["music_volume"]
+    env *= np.clip(1 - (tt - (total - 3.0)) / 3.0, 0, 1)
+    mix += mus * env[:, None]
 
-    # keyboard typing
-    kv = cfg["keyboard_volume"]
-    for line in (tl["intro"]["l1"], tl["intro"]["l2"]):
-        for ch, ts in zip(line["text"], line["times"]):
-            c = key_click(rnd, ch == " ") * kv
-            s = int(ts * SR)
-            pan = rnd.uniform(0.4, 0.6)
-            mix[s:s + len(c), 0] += c * (1 - pan) * 2
-            mix[s:s + len(c), 1] += c * pan * 2
+    # ---- keyboard: the supplied typing recording, played while each line is typed
+    kpath = os.path.join(ROOT, cfg["keyboard_file"])
+    kb_layer = np.zeros((n, 2))
+    if os.path.exists(kpath):
+        kb = load_audio(kpath)
+        off = 0
+        for line in (tl["intro"]["l1"], tl["intro"]["l2"]):
+            s0, s1 = line["times"][0], line["times"][-1] + 0.12
+            ln = int((s1 - s0) * SR)
+            seg = kb[off:off + ln] if off + ln <= len(kb) else np.resize(kb, (ln, 2))
+            off = (off + ln) % max(1, len(kb) - ln)
+            f = int(0.06 * SR)
+            g = np.ones(len(seg)); g[:f] = np.linspace(0, 1, f); g[-f:] = np.linspace(1, 0, f)
+            s = int(s0 * SR)
+            kb_layer[s:s + len(seg)] += seg * g[:, None]
+        typing = kb_layer[int(tl["intro"]["l1"]["times"][0] * SR):int(tl["intro"]["l2"]["times"][-1] * SR)]
+        kb_layer *= ref_kb / rms(typing[np.abs(typing).sum(1) > 0]) * cfg["keyboard_gain"]
+    mix += kb_layer
 
-    # whooshes on every logo transition
+    # ---- whooshes on every logo transition
     for cut in tl["cuts"]:
-        w = whoosh(rnd) * cfg["whoosh_volume"]
-        s = int((cut - 0.48) * SR)
+        w = whoosh(rnd, dur=0.75 if cut["d"] >= 0.9 else 0.5, peak=0.48 if cut["d"] >= 0.9 else 0.3)
+        w *= cfg["whoosh_volume"] * (1.0 if cut["d"] >= 0.9 else 0.55)
+        s = int((cut["t"] - (0.48 if cut["d"] >= 0.9 else 0.3)) * SR)
         if s < 0:
             continue
         mix[s:s + len(w)] += w[: max(0, min(len(w), n - s))]
 
-    # clip audio
+    # ---- clip audio
     for it in tl["items"]:
-        if it["kind"] != "video":
+        if it["kind"] != "video" or it["volume"] <= 0:
             continue
         a = load_audio(it["file"], it["in"], it["dur"])
-        fl = int(0.12 * SR)
-        g = np.ones(len(a))
-        g[:fl] = np.linspace(0, 1, fl)
-        g[-fl:] = np.linspace(1, 0, fl)
+        fl = int(0.15 * SR)
+        g = np.ones(len(a)); g[:fl] = np.linspace(0, 1, fl); g[-fl:] = np.linspace(1, 0, fl)
         a = a * g[:, None]
         if it["speech"]:
-            # normalise speech level
-            rms = np.sqrt(np.mean(a ** 2)) + 1e-9
-            a *= min(6.0, 0.12 / rms)
+            a *= min(8.0, 10 ** (-16.3 / 20) / rms(a))
         a *= it["volume"]
         s = int(it["start"] * SR)
         e = min(n, s + len(a))
         mix[s:e] += a[: e - s]
 
     mix = mix[: int(total * SR)]
-    # soft limiter
-    peak = np.max(np.abs(mix))
-    mix = np.tanh(mix * 1.1) / np.tanh(1.1) if peak > 0.9 else mix
-    mix *= 0.93 / (np.max(np.abs(mix)) + 1e-9)
+    # protect against clipping only; never raise the level (keeps the 50% reductions)
+    k = 0.8  # soft knee: samples below k are untouched, peaks above are compressed under 0.97
+    over = np.abs(mix) > k
+    mix[over] = np.sign(mix[over]) * (k + 0.17 * np.tanh((np.abs(mix[over]) - k) / 0.17))
     wavfile.write(out_wav, SR, (mix * 32767).astype(np.int16))
 
 
@@ -326,15 +404,24 @@ def build_base(cfg, tl, out_mp4):
         cmd += ["-ss", f"{v['in']:.3f}", "-t", f"{v['dur'] + 0.2:.3f}", "-i", v["file"]]
     fl, last = [], "[0:v]"
     for i, v in enumerate(vids, 1):
-        r = v["rect"]
-        fl.append(f"[{i}:v]fps={fps},scale={r['w']}:{r['h']}:flags=lanczos,setsar=1,format=yuv420p,"
-                  f"eq=contrast=1.04:saturation=1.06,setpts=PTS-STARTPTS+{v['start']:.3f}/TB[v{i}]")
+        r, c = v["rect"], v["crop"]
+        R = r["w"]
+        D = max(v["dur"], 0.1)
+        z = f"(1+{c['zoom']}*min(t/{D:.3f},1))"
+        size = f"2*trunc({R}*{z}/2)"
+        fl.append(f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,crop={c['side']}:{c['side']}:{c['x0']}:{c['y0']},"
+                  f"scale=w='{size}':h='{size}':eval=frame:flags=bicubic,"
+                  f"crop={R}:{R}:x='(iw-{R})*{c['ox']:.3f}':y='(ih-{R})*{c['oy']:.3f}',"
+                  f"setsar=1,format=yuv420p,eq=contrast=1.04:saturation=1.06,"
+                  f"setpts=PTS+{v['start']:.3f}/TB[v{i}]")
         fl.append(f"{last}[v{i}]overlay=x={r['x']}:y={r['y']}:eof_action=pass:"
                   f"enable='between(t,{v['start']:.3f},{v['start'] + v['dur']:.3f})'[b{i}]")
         last = f"[b{i}]"
     if not vids:
         fl.append("[0:v]null[b0]"); last = "[b0]"
-    cmd += ["-filter_complex", ";".join(fl), "-map", last, "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
+    graph = os.path.join(BUILD, "base_graph.txt")
+    open(graph, "w").write(";".join(fl))
+    cmd += ["-filter_complex_script", graph, "-map", last, "-c:v", "libx264", "-preset", "veryfast", "-crf", "14",
             "-pix_fmt", "yuv420p", "-r", str(fps), out_mp4]
     sh(cmd)
 
