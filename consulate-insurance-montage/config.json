@@ -2,19 +2,15 @@
   "fps": 30,
   "width": 1920,
   "height": 1080,
-
   "logo": "media/logo.png",
-
   "title_line1": "توقيع عقد التأمين الطبي",
   "title_line2": "لموظفي وعمال القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
   "consulate_name": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
-
   "intro_seconds": 9.5,
   "card_seconds": 2.6,
   "transition_seconds": 1.0,
   "recap_transition_seconds": 0.6,
   "ending_seconds": 7.5,
-
   "sections": [
     {
       "card": false,
@@ -23,12 +19,32 @@
       "caption_title": "توقيع عقد التأمين الطبي",
       "caption_sub": "مع مندوب شركة التأمين",
       "items": [
-        {"file": "media/1_agreement/01.jpg", "seconds": 4.2, "focus": {"fx": 0.46, "fy": 0.40},
-         "caption_title": "سعادة القنصل العام السيد الشيخ الحضرامي الشيخ أحمد أبو المعالي",
-         "caption_sub": "أثناء توقيع عقد التأمين الطبي مع مندوب شركة التأمين"},
-        {"file": "media/1_agreement/02.jpg", "seconds": 3.6, "focus": {"fx": 0.45, "fy": 0.41}},
-        {"file": "media/1_agreement/03.jpg", "seconds": 3.6},
-        {"file": "media/1_agreement/04.jpg", "seconds": 3.6}
+        {
+          "file": "media/1_agreement/01.jpg",
+          "seconds": 4.2,
+          "focus": {
+            "fx": 0.46,
+            "fy": 0.4
+          },
+          "caption_title": "سعادة القنصل العام السيد الشيخ الحضرامي الشيخ أحمد أبو المعالي",
+          "caption_sub": "أثناء توقيع عقد التأمين الطبي مع مندوب شركة التأمين"
+        },
+        {
+          "file": "media/1_agreement/02.jpg",
+          "seconds": 3.6,
+          "focus": {
+            "fx": 0.45,
+            "fy": 0.41
+          }
+        },
+        {
+          "file": "media/1_agreement/03.jpg",
+          "seconds": 3.6
+        },
+        {
+          "file": "media/1_agreement/04.jpg",
+          "seconds": 3.6
+        }
       ]
     },
     {
@@ -38,9 +54,22 @@
       "caption_title": "حفل توقيع عقد التأمين الطبي",
       "caption_sub": "بحضور موظفي وعمال القنصلية العامة",
       "items": [
-        {"file": "media/2_ceremony/01.jpg", "seconds": 3.4},
-        {"file": "media/2_ceremony/02.jpg", "seconds": 3.4, "focus": {"fx": 0.42, "fy": 0.43}},
-        {"file": "media/2_ceremony/03.jpg", "seconds": 4.2}
+        {
+          "file": "media/2_ceremony/01.jpg",
+          "seconds": 3.4
+        },
+        {
+          "file": "media/2_ceremony/02.jpg",
+          "seconds": 3.4,
+          "focus": {
+            "fx": 0.42,
+            "fy": 0.43
+          }
+        },
+        {
+          "file": "media/2_ceremony/03.jpg",
+          "seconds": 4.2
+        }
       ]
     },
     {
@@ -50,11 +79,70 @@
       "caption_title": "كلمة بمناسبة توقيع عقد التأمين الطبي",
       "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
       "items": [
-        {"file": "media/3_videos/WA0129.mp4", "in": 0.0, "out": 44.6, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0130.mp4", "in": 0.0, "out": 101.2, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0126.mp4", "in": 0.6, "out": 10.6, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0127.mp4", "in": 0.2, "out": 12.4, "volume": 1.0, "speech": true},
-        {"file": "media/3_videos/WA0128.mp4", "in": 0.5, "out": 12.9, "volume": 1.0, "speech": true, "focus": {"fx": 0.48, "fy": 0.53, "fh": 0.11}}
+        {
+          "file": "media/3_videos/WA0134.mp4",
+          "in": 0.0,
+          "out": 47.1,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "السيد محمد عبدولي",
+          "caption_sub": "محاسب القنصلية",
+          "focus": {
+            "fx": 0.303,
+            "fy": 0.452,
+            "fh": 0.067
+          }
+        },
+        {
+          "file": "media/3_videos/WA0129.mp4",
+          "in": 0.0,
+          "out": 11.3,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "محمد عبدالله زيدان",
+          "caption_sub": "نائب القنصل"
+        },
+        {
+          "file": "media/3_videos/WA0130.mp4",
+          "in": 0.0,
+          "out": 11.95,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "محمد محفوظ عبادي",
+          "caption_sub": "نائب القنصل"
+        },
+        {
+          "file": "media/3_videos/WA0126.mp4",
+          "in": 0.6,
+          "out": 10.6,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "يحى ولد ختي",
+          "caption_sub": "موظف القنصلية"
+        },
+        {
+          "file": "media/3_videos/WA0127.mp4",
+          "in": 0.2,
+          "out": 12.4,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "محمد سيد الأمين",
+          "caption_sub": "موظف القنصلية"
+        },
+        {
+          "file": "media/3_videos/WA0128.mp4",
+          "in": 0.5,
+          "out": 12.9,
+          "volume": 1.0,
+          "speech": true,
+          "caption_title": "ثوبان ولد عبيد",
+          "caption_sub": "موظف القنصلية",
+          "focus": {
+            "fx": 0.48,
+            "fy": 0.53,
+            "fh": 0.11
+          }
+        }
       ]
     },
     {
@@ -64,8 +152,18 @@
       "caption_title": "من حفل التوقيع",
       "caption_sub": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
       "items": [
-        {"file": "media/3_videos/WA0122.mp4", "in": 0.0, "out": 9.4, "volume": 0.6},
-        {"file": "media/3_videos/WA0118.mp4", "in": 0.0, "out": 5.45, "volume": 0.6}
+        {
+          "file": "media/3_videos/WA0122.mp4",
+          "in": 0.0,
+          "out": 9.4,
+          "volume": 0.6
+        },
+        {
+          "file": "media/3_videos/WA0118.mp4",
+          "in": 0.0,
+          "out": 5.45,
+          "volume": 0.6
+        }
       ]
     },
     {
@@ -75,10 +173,8 @@
       "item_seconds": 1.9
     }
   ],
-
   "ending_line1": "شكراً لحسن المتابعة",
   "ending_line2": "القنصلية العامة للجمهورية الإسلامية الموريتانية بجدة",
-
   "music_file": "media/music.mp3",
   "keyboard_file": "media/keyboard.mp3",
   "music_gain": 0.5,
