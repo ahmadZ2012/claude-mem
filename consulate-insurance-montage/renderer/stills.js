@@ -2,12 +2,12 @@
 const { chromium } = require("playwright");
 const path = require("path"); const fs = require("fs");
 const ROOT = path.resolve(__dirname, "..");
-const tl = JSON.parse(fs.readFileSync(path.join(ROOT, "build", "timeline.json"), "utf8"));
+const tl = JSON.parse(fs.readFileSync(path.join(process.env.BUILD_DIR || path.join(ROOT, "build"), "timeline.json"), "utf8"));
 (async () => {
   const [outdir, ...ts] = process.argv.slice(2);
   fs.mkdirSync(outdir, { recursive: true });
   const b = await chromium.launch({ args: ["--allow-file-access-from-files"] });
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  const p = await b.newPage({ viewport: { width: tl.width || 1920, height: tl.height || 1080 } });
   p.on("pageerror", (e) => console.error("[pageerror]", e.message));
   await p.goto("file://" + path.join(ROOT, "renderer", "scene.html"));
   await p.evaluate((t) => window.setup(t), tl);

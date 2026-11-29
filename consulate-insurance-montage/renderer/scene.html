@@ -83,6 +83,25 @@ html, body { margin: 0; padding: 0; background: transparent; }
 #e2 { left: 200px; right: 200px; top: 710px; text-align: center; font-size: 46px; font-weight: 600; color: #f1f1ea; }
 
 #trans { position: absolute; inset: 0; }
+
+/* ---------- vertical 9:16 ---------- */
+#stage.vertical #introLogo { top: 400px; transform-origin: 50% 50%; }
+#stage.vertical #t1 { top: 760px; left: 50px; right: 50px; font-size: 84px; }
+#stage.vertical #introDivider { top: 1000px; }
+#stage.vertical #introDividerGem { top: 993px; }
+#stage.vertical #t2 { top: 1040px; left: 80px; right: 80px; font-size: 48px; }
+#stage.vertical #cardWrap { right: 80px; width: 920px; }
+#stage.vertical #cardTitle { font-size: 110px; }
+#stage.vertical #panel.framed { display: block !important; left: 70px; right: 70px; top: 1540px; bottom: auto; width: auto; }
+#stage.vertical #pKicker { font-size: 32px; }
+#stage.vertical #pTitle { font-size: 50px; margin-top: 10px; }
+#stage.vertical #pSub { font-size: 32px; margin-top: 8px; }
+#stage.vertical #wm { right: 60px; top: 56px; }
+#stage.vertical #wm div { font-size: 22px; max-width: 520px; }
+#stage.vertical #endLogo { top: 500px; }
+#stage.vertical #e1 { top: 850px; font-size: 96px; }
+#stage.vertical #eDiv { top: 1010px; }
+#stage.vertical #e2 { top: 1040px; left: 80px; right: 80px; font-size: 48px; }
 #black { position: absolute; inset: 0; background: #000; opacity: 0; }
 </style>
 </head>
@@ -143,7 +162,7 @@ html, body { margin: 0; padding: 0; background: transparent; }
 </div>
 
 <script>
-const W = 1920, H = 1080;
+let W = 1920, H = 1080, BG = { w: 2222, h: 1080, left: -151, top: 0 };
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lin = (t, a, b) => clamp((t - a) / (b - a));
@@ -160,6 +179,17 @@ function rand(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013
 
 async function setup(tl) {
   TL = tl;
+  W = tl.width || 1920; H = tl.height || 1080;
+  const st = $("stage"); st.style.width = W + "px"; st.style.height = H + "px";
+  if (H > W) st.classList.add("vertical");
+  for (const id of ["particles", "trans"]) { $(id).width = W; $(id).height = H; }
+  const bs = Math.max(W / 1810, H / 880);
+  BG.w = 1810 * bs; BG.h = 880 * bs;
+  // vertical: keep the emblem (left part of the artwork) centred
+  BG.left = H > W ? W / 2 - 0.31 * BG.w : (W - BG.w) / 2;
+  BG.top = (H - BG.h) / 2;
+  Object.assign($("bgimg").style, { width: BG.w + "px", height: BG.h + "px", left: BG.left + "px", top: BG.top + "px", margin: "0",
+    transformOrigin: `${W / 2 - BG.left}px ${H / 2 - BG.top}px` });
   const R = rand(1234);
   for (let i = 0; i < 90; i++) particles.push({ x: R() * W, y: R() * H, sp: 12 + R() * 38, r: 1 + R() * 3.2, ph: R() * 6.28, dr: (R() - .5) * 20, a: .25 + R() * .6 });
   $("bgimg").src = tl.background;
@@ -320,7 +350,7 @@ function renderMedia(item, t) {
   $("pTitle").style.opacity = ti; $("pTitle").style.transform = `translateX(${(1 - ti) * -50}px)`;
   $("pSub").style.opacity = su; $("pSub").style.transform = `translateY(${(1 - su) * 20}px)`;
   $("pCount").style.display = "none";
-  if (item.recap) { P.style.display = "none"; $("fullShade").style.display = "none"; }
+  if (item.recap) { P.className = ""; P.style.display = "none"; $("fullShade").style.display = "none"; }
   // watermark
   $("wm").style.display = "flex";
   $("wmTxt").style.display = item.recap ? "none" : "block";
@@ -358,8 +388,8 @@ function drawTransition(t) {
   const Rmax = Math.hypot(W, H) / 2 + 40;
   const cx = W / 2, cy = H / 2;
   const drawBg = () => {
-    const s = 1.1, iw = 2222 * s, ih = 1080 * s;
-    g.drawImage(bgImage, cx - iw / 2, cy - ih / 2, iw, ih);
+    const s = 1.1;
+    g.drawImage(bgImage, cx + (BG.left - cx) * s, cy + (BG.top - cy) * s, BG.w * s, BG.h * s);
     const rg = g.createRadialGradient(cx, cy, 0, cx, cy, Rmax);
     rg.addColorStop(0, "rgba(2,30,14,.25)"); rg.addColorStop(1, "rgba(2,20,10,.75)");
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
@@ -381,7 +411,7 @@ function drawTransition(t) {
     logoS = 1 + 1.6 * eIn(clamp((p - .5) / .5)); logoA = 1 - clamp((p - .62) / .3); logoRot = 0;
   }
   if (logoA > 0) {
-    const sz = 300 * logoS;
+    const sz = (H > W ? 380 : 300) * logoS;
     g.save(); g.globalAlpha = logoA; g.translate(cx, cy); g.rotate(logoRot * Math.PI / 180);
     g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 30;
     g.drawImage(logoImage, -sz / 2, -sz / 2, sz, sz);

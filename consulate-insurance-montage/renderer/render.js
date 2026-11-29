@@ -8,12 +8,13 @@ const fs = require("fs");
 
 const ROOT = path.resolve(__dirname, "..");
 const [start, end, out] = [parseInt(process.argv[2]), parseInt(process.argv[3]), process.argv[4]];
-const tl = JSON.parse(fs.readFileSync(path.join(ROOT, "build", "timeline.json"), "utf8"));
+const BUILD = process.argv[5] || path.join(ROOT, "build");
+const tl = JSON.parse(fs.readFileSync(path.join(BUILD, "timeline.json"), "utf8"));
 const fps = tl.fps;
 
 (async () => {
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files", "--disable-web-security"] });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: tl.width || 1920, height: tl.height || 1080 }, deviceScaleFactor: 1 });
   page.on("console", (m) => { if (m.type() === "error") console.error("[page]", m.text()); });
   page.on("pageerror", (e) => console.error("[pageerror]", e.message));
   await page.goto("file://" + path.join(ROOT, "renderer", "scene.html"));
@@ -21,7 +22,7 @@ const fps = tl.fps;
 
   const ff = spawn("ffmpeg", [
     "-v", "error", "-y",
-    "-ss", (start / fps).toFixed(4), "-i", path.join(ROOT, "build", "base.mp4"),
+    "-ss", (start / fps).toFixed(4), "-i", path.join(BUILD, "base.mp4"),
     "-f", "image2pipe", "-framerate", String(fps), "-c:v", "png", "-i", "-",
     "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[v]",
     "-map", "[v]", "-frames:v", String(end - start),

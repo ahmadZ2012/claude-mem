@@ -41,20 +41,32 @@ FRAMED_RECT = {"x": 60, "y": 40, "w": 1000, "h": 1000}
 CENTER_RECT = {"x": 460, "y": 40, "w": 1000, "h": 1000}
 
 
-def video_crop(w, h, focus, speech, zoom):
-    """Square crop (in source pixels) aimed at the faces, plus zoom origin inside it."""
+def set_orientation(cfg):
+    """Media rectangles for landscape (16:9) or vertical (9:16) output."""
+    global FRAMED_RECT, CENTER_RECT
+    if cfg["height"] > cfg["width"]:
+        FRAMED_RECT = {"x": 60, "y": 190, "w": 960, "h": 1280}
+        CENTER_RECT = {"x": 0, "y": 0, "w": cfg["width"], "h": cfg["height"]}
+
+
+def video_crop(w, h, focus, speech, zoom, rect):
+    """Crop (in source pixels, with the rect's aspect) aimed at the faces, plus zoom origin inside it."""
+    ar = rect["w"] / rect["h"]
     base = min(w, h)
-    if speech:
-        side = int(max(400, min(base, focus["fh"] * h * 4.6)))
-    else:
-        side = base
+    side = int(max(400, min(base, focus["fh"] * h * 4.6))) if speech else base
+    cw, ch = side, side / ar
+    if ch > h:
+        ch = h; cw = ch * ar
+    if cw > w:
+        cw = w; ch = cw / ar
+    cw, ch = int(cw) // 2 * 2, int(ch) // 2 * 2
     cx = focus["fx"] * w
-    cy = focus["fy"] * h + (0.12 * side if speech else 0)
-    x0 = int(max(0, min(w - side, cx - side / 2)))
-    y0 = int(max(0, min(h - side, cy - side / 2)))
-    ox = max(0.0, min(1.0, (focus["fx"] * w - x0) / side))
-    oy = max(0.0, min(1.0, (focus["fy"] * h - y0) / side))
-    return {"side": side - side % 2, "x0": x0, "y0": y0, "ox": ox, "oy": oy, "zoom": zoom}
+    cy = focus["fy"] * h + (0.12 * ch if speech else 0)
+    x0 = int(max(0, min(w - cw, cx - cw / 2)))
+    y0 = int(max(0, min(h - ch, cy - ch / 2)))
+    ox = max(0.0, min(1.0, (focus["fx"] * w - x0) / cw))
+    oy = max(0.0, min(1.0, (focus["fy"] * h - y0) / ch))
+    return {"cw": cw, "ch": ch, "x0": x0, "y0": y0, "ox": ox, "oy": oy, "zoom": zoom}
 
 
 def build_timeline(cfg):
@@ -102,14 +114,15 @@ def build_timeline(cfg):
             base.update({"kind": "video", "dur": dur, "in": it["in"], "out": it["out"],
                          "volume": it.get("volume", 1.0), "speech": speech,
                          "layout": "framed", "rect": CENTER_RECT if recap else FRAMED_RECT,
-                         "crop": video_crop(w, h, focus, speech, zoom)})
+                         "crop": video_crop(w, h, focus, speech, zoom, CENTER_RECT if recap else FRAMED_RECT)})
         else:
             with Image.open(path) as im:
                 w, h = im.size
             dur = it["seconds"]
             focus = it.get("focus_resolved") or dict(faces.focus_photo(path), **it.get("focus", {}))
             it["focus_resolved"] = focus
-            layout = "full" if (recap or w / h > 1.15) else "framed"
+            vertical = cfg["height"] > cfg["width"]
+            layout = "full" if (recap or (w / h > 1.15 and not vertical)) else "framed"
             base.update({"kind": "photo", "dur": dur, "src": "../" + os.path.relpath(path, ROOT),
                          "fx": focus["fx"], "fy": focus["fy"], "layout": layout,
                          "zoom": 0.22 if recap else 0.14, "zoomIn": not (uid % 4 == 0 and not recap)})
@@ -151,7 +164,7 @@ def build_timeline(cfg):
     cuts.append({"t": cur, "d": T})
     items.append({"kind": "ending", "start": cur, "dur": cfg["ending_seconds"]})
     total = cur + cfg["ending_seconds"]
-    return {"fps": cfg["fps"], "total": total, "intro": intro, "items": items, "cuts": cuts,
+    return {"fps": cfg["fps"], "width": cfg["width"], "height": cfg["height"], "total": total, "intro": intro, "items": items, "cuts": cuts,
             "logo": logo_rel, "background": "../media/background.png", "consulate_name": cfg["consulate_name"],
             "ending": {"line1": cfg["ending_line1"], "line2": cfg["ending_line2"]}}
 
@@ -405,13 +418,12 @@ def build_base(cfg, tl, out_mp4):
     fl, last = [], "[0:v]"
     for i, v in enumerate(vids, 1):
         r, c = v["rect"], v["crop"]
-        R = r["w"]
+        Rw, Rh = r["w"], r["h"]
         D = max(v["dur"], 0.1)
         z = f"(1+{c['zoom']}*min(t/{D:.3f},1))"
-        size = f"2*trunc({R}*{z}/2)"
-        fl.append(f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,crop={c['side']}:{c['side']}:{c['x0']}:{c['y0']},"
-                  f"scale=w='{size}':h='{size}':eval=frame:flags=bicubic,"
-                  f"crop={R}:{R}:x='(iw-{R})*{c['ox']:.3f}':y='(ih-{R})*{c['oy']:.3f}',"
+        fl.append(f"[{i}:v]fps={fps},setpts=PTS-STARTPTS,crop={c['cw']}:{c['ch']}:{c['x0']}:{c['y0']},"
+                  f"scale=w='2*trunc({Rw}*{z}/2)':h='2*trunc({Rh}*{z}/2)':eval=frame:flags=bicubic,"
+                  f"crop={Rw}:{Rh}:x='(iw-{Rw})*{c['ox']:.3f}':y='(ih-{Rh})*{c['oy']:.3f}',"
                   f"setsar=1,format=yuv420p,eq=contrast=1.04:saturation=1.06,"
                   f"setpts=PTS+{v['start']:.3f}/TB[v{i}]")
         fl.append(f"{last}[v{i}]overlay=x={r['x']}:y={r['y']}:eof_action=pass:"
@@ -429,7 +441,13 @@ def build_base(cfg, tl, out_mp4):
 def main():
     args = sys.argv[1:]
     workers = int(args[args.index("--workers") + 1]) if "--workers" in args else 3
+    global BUILD
     cfg = json.load(open(os.path.join(ROOT, "config.json"), encoding="utf-8"))
+    if "--config" in args:
+        over = json.load(open(os.path.join(ROOT, args[args.index("--config") + 1]), encoding="utf-8"))
+        cfg.update(over)
+    BUILD = os.path.join(ROOT, cfg.get("build_dir", "build"))
+    set_orientation(cfg)
     os.makedirs(BUILD, exist_ok=True)
     tl = build_timeline(cfg)
     json.dump(tl, open(os.path.join(BUILD, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -453,7 +471,7 @@ def main():
             break
         part = os.path.join(BUILD, f"part{w}.mp4")
         parts.append(part)
-        procs.append(subprocess.Popen(["node", os.path.join(ROOT, "renderer", "render.js"), str(a), str(b), part]))
+        procs.append(subprocess.Popen(["node", os.path.join(ROOT, "renderer", "render.js"), str(a), str(b), part, BUILD]))
     for p in procs:
         if p.wait() != 0:
             sys.exit("render worker failed")
@@ -461,7 +479,7 @@ def main():
     open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     out_dir = os.path.join(ROOT, "output")
     os.makedirs(out_dir, exist_ok=True)
-    final = os.path.join(out_dir, "montage.mp4")
+    final = os.path.join(out_dir, cfg.get("output", "montage.mp4"))
     sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav,
         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest",
         "-movflags", "+faststart", final])

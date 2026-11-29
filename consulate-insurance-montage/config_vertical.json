@@ -1,0 +1,6 @@
+{
+  "width": 1080,
+  "height": 1920,
+  "build_dir": "build_vertical",
+  "output": "montage_vertical.mp4"
+}
