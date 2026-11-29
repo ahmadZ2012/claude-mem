@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Montage Scene</title>
+<style>
+@font-face { font-family: "Cairo"; src: url("../assets/fonts/Cairo.ttf") format("truetype"); font-weight: 200 1000; }
+:root {
+  --gold: #e2bf4f; --gold2: #f6e3a1; --gold3: #a8841f;
+  --green: #0b5a32; --deep: #042a15; --red: #c8102e;
+}
+html, body { margin: 0; padding: 0; background: transparent; }
+* { box-sizing: border-box; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: "Cairo", sans-serif; color: #fff; }
+.abs { position: absolute; }
+.layer { position: absolute; inset: 0; display: none; }
+
+#bgclip { position: absolute; inset: 0; }
+#bgimg { position: absolute; left: 50%; top: 50%; width: 2222px; height: 1080px; margin-left: -1111px; margin-top: -540px; transform-origin: 50% 50%; }
+#bgshade { position: absolute; inset: 0; }
+#particles { position: absolute; inset: 0; }
+
+/* gold text */
+.goldtxt { padding: 0.15em 0 0.35em; background: linear-gradient(180deg, #fff6cf 0%, #f0cf63 45%, #b88d1e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.shadowed { filter: drop-shadow(0 4px 14px rgba(0,0,0,.45)); }
+
+/* intro */
+#introLogo { left: 50%; top: 175px; width: 300px; height: 300px; margin-left: -150px; }
+#introLogo img { position: absolute; inset: 22px; width: 256px; height: 256px; object-fit: contain; }
+#introLogo svg { position: absolute; inset: 0; overflow: visible; }
+#shine { position: absolute; inset: 22px; border-radius: 50%; overflow: hidden; mix-blend-mode: screen; }
+#shine div { position: absolute; top: -20%; width: 40%; height: 140%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,240,190,.75), rgba(255,255,255,0)); transform: skewX(-20deg); }
+#introDivider { left: 50%; top: 700px; height: 3px; background: linear-gradient(90deg, rgba(226,191,79,0), var(--gold), rgba(226,191,79,0)); transform: translateX(-50%); }
+#introDividerGem { left: 50%; top: 693px; width: 16px; height: 16px; margin-left: -8px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 18px rgba(246,227,161,.9); }
+.typeline { left: 160px; right: 160px; text-align: center; white-space: pre-wrap; }
+#t1 { top: 470px; font-size: 96px; font-weight: 800; line-height: 1.25; }
+#t2 { top: 735px; font-size: 46px; font-weight: 600; line-height: 1.55; left: 260px; right: 260px; color: #f4f1e6; }
+.cursor { display: inline-block; width: 5px; height: .95em; margin: 0 6px; vertical-align: -0.12em; background: var(--gold2); box-shadow: 0 0 12px rgba(246,227,161,.9); }
+
+/* section card */
+#cardWrap { right: 150px; top: 0; bottom: 0; width: 820px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+#cardNum { font-size: 170px; font-weight: 900; line-height: 1; -webkit-text-stroke: 3px var(--gold); color: rgba(226,191,79,.12); letter-spacing: 6px; direction: ltr; }
+#cardLine { height: 5px; background: linear-gradient(270deg, var(--gold), rgba(226,191,79,0)); margin: 18px 0 26px; }
+#cardTitle { font-size: 104px; font-weight: 800; line-height: 1.2; }
+#cardSub { font-size: 40px; font-weight: 500; color: #e9efe9; margin-top: 14px; }
+#cardRed { width: 90px; height: 5px; background: var(--red); margin-top: 26px; }
+
+/* media */
+.photoBox { position: absolute; overflow: hidden; display: none; background: #000; }
+.photoBox img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+#frame { position: absolute; display: none; }
+#frameShadow { position: absolute; inset: 0; box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 0 3px rgba(226,191,79,.95); }
+#frameOuter { position: absolute; inset: -16px; border: 1.5px solid rgba(246,227,161,.55); }
+.corner { position: absolute; width: 56px; height: 56px; border-color: var(--gold); border-style: solid; border-width: 0; }
+.c-tl { left: -24px; top: -24px; border-left-width: 6px; border-top-width: 6px; }
+.c-tr { right: -24px; top: -24px; border-right-width: 6px; border-top-width: 6px; }
+.c-bl { left: -24px; bottom: -24px; border-left-width: 6px; border-bottom-width: 6px; }
+.c-br { right: -24px; bottom: -24px; border-right-width: 6px; border-bottom-width: 6px; }
+#fullShade { position: absolute; inset: 0; display: none; background: linear-gradient(0deg, rgba(3,30,15,.92) 0%, rgba(3,30,15,.55) 30%, rgba(3,30,15,0) 55%); }
+
+#panel { position: absolute; display: none; }
+#panel.framed { right: 120px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; }
+#panel.full { right: 110px; left: 110px; bottom: 80px; }
+#pKicker { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 700; color: var(--gold2); }
+#pKickerBar { height: 4px; width: 80px; background: var(--gold); }
+#pTitle { font-size: 60px; font-weight: 800; line-height: 1.35; margin-top: 18px; }
+#panel.full #pTitle { font-size: 54px; }
+#pSub { font-size: 34px; font-weight: 500; line-height: 1.5; color: #e3ece5; margin-top: 16px; }
+#pCount { font-size: 30px; font-weight: 700; color: rgba(246,227,161,.85); margin-top: 34px; display: flex; gap: 14px; align-items: center; }
+#pCount .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); }
+#pCount .dot.on { background: var(--gold); }
+
+#wm { position: absolute; right: 54px; top: 44px; display: none; align-items: center; gap: 16px; }
+#wm img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,.5)); }
+#wm div { font-size: 24px; font-weight: 700; line-height: 1.35; max-width: 470px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+
+/* ending */
+#endLogo { left: 50%; top: 170px; width: 300px; height: 300px; margin-left: -150px; }
+#endLogo img { position: absolute; inset: 22px; width: 256px; height: 256px; object-fit: contain; }
+#endLogo svg { position: absolute; inset: 0; overflow: visible; }
+#e1 { left: 0; right: 0; top: 490px; text-align: center; font-size: 100px; font-weight: 800; }
+#eDiv { left: 50%; top: 680px; height: 3px; transform: translateX(-50%); background: linear-gradient(90deg, rgba(226,191,79,0), var(--gold), rgba(226,191,79,0)); }
+#e2 { left: 200px; right: 200px; top: 710px; text-align: center; font-size: 46px; font-weight: 600; color: #f1f1ea; }
+
+#trans { position: absolute; inset: 0; }
+#black { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgclip">
+    <img id="bgimg">
+    <div id="bgshade"></div>
+    <canvas id="particles" width="1920" height="1080"></canvas>
+  </div>
+
+  <div id="intro" class="layer">
+    <div id="introLogo" class="abs">
+      <svg viewBox="0 0 300 300"><circle id="introRing" cx="150" cy="150" r="146" fill="none" stroke="#e2bf4f" stroke-width="3"/><circle id="introRing2" cx="150" cy="150" r="138" fill="none" stroke="#f6e3a1" stroke-width="1" stroke-dasharray="2 8"/></svg>
+      <img class="logo">
+      <div id="shine"><div></div></div>
+    </div>
+    <div id="t1" class="abs typeline goldtxt shadowed"></div>
+    <div id="introDivider" class="abs"></div>
+    <div id="introDividerGem" class="abs"></div>
+    <div id="t2" class="abs typeline"></div>
+  </div>
+
+  <div id="card" class="layer">
+    <div id="cardWrap" class="abs">
+      <div id="cardNum"></div>
+      <div id="cardLine"></div>
+      <div id="cardTitle" class="goldtxt shadowed"></div>
+      <div id="cardSub"></div>
+      <div id="cardRed"></div>
+    </div>
+  </div>
+
+  <div id="media" class="layer">
+    <div id="photos"></div>
+    <div id="fullShade"></div>
+    <div id="frame"><div id="frameShadow"></div><div id="frameOuter"></div><div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div></div>
+    <div id="panel">
+      <div id="pKicker"><div id="pKickerBar"></div><span id="pKickerTxt"></span></div>
+      <div id="pTitle" class="shadowed"></div>
+      <div id="pSub"></div>
+      <div id="pCount"></div>
+    </div>
+    <div id="wm"><img class="logo"><div id="wmTxt"></div></div>
+  </div>
+
+  <div id="ending" class="layer">
+    <div id="endLogo" class="abs">
+      <svg viewBox="0 0 300 300"><circle id="endRing" cx="150" cy="150" r="146" fill="none" stroke="#e2bf4f" stroke-width="3"/></svg>
+      <img class="logo">
+    </div>
+    <div id="e1" class="abs goldtxt shadowed"></div>
+    <div id="eDiv" class="abs"></div>
+    <div id="e2" class="abs"></div>
+  </div>
+
+  <canvas id="trans" width="1920" height="1080"></canvas>
+  <div id="black"></div>
+</div>
+
+<script>
+const W = 1920, H = 1080;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (x) => 1 - Math.pow(1 - x, 3);
+const eIn = (x) => x * x * x;
+const eInOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+let TL = null, bgImage = null, logoImage = null, photoEls = {};
+const particles = [];
+
+function rand(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+async function setup(tl) {
+  TL = tl;
+  const R = rand(1234);
+  for (let i = 0; i < 90; i++) particles.push({ x: R() * W, y: R() * H, sp: 12 + R() * 38, r: 1 + R() * 3.2, ph: R() * 6.28, dr: (R() - .5) * 20, a: .25 + R() * .6 });
+  $("bgimg").src = tl.background;
+  document.querySelectorAll("img.logo").forEach((im) => (im.src = tl.logo));
+  $("wmTxt").textContent = tl.consulate_name;
+  const photosDiv = $("photos");
+  for (const it of tl.items) {
+    if (it.kind !== "photo") continue;
+    const box = document.createElement("div");
+    box.className = "photoBox";
+    const im = document.createElement("img");
+    im.src = it.src;
+    box.appendChild(im);
+    photosDiv.appendChild(box);
+    photoEls[it.id] = box;
+  }
+  bgImage = $("bgimg");
+  logoImage = document.querySelector("img.logo");
+  const imgs = Array.from(document.images);
+  await Promise.all(imgs.map((im) => im.decode().catch(() => {})));
+  await document.fonts.load('800 50px "Cairo"');
+  await document.fonts.load('500 50px "Cairo"');
+  await document.fonts.ready;
+  return true;
+}
+
+function drawParticles(t, alpha) {
+  const c = $("particles"), g = c.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  if (alpha <= 0) return;
+  for (const p of particles) {
+    const y = ((p.y - t * p.sp) % H + H) % H;
+    const x = p.x + Math.sin(t * .4 + p.ph) * p.dr;
+    const tw = .55 + .45 * Math.sin(t * 2 + p.ph * 3);
+    const a = alpha * p.a * tw;
+    const grd = g.createRadialGradient(x, y, 0, x, y, p.r * 4);
+    grd.addColorStop(0, `rgba(255,236,170,${a})`);
+    grd.addColorStop(1, "rgba(255,236,170,0)");
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x, y, p.r * 4, 0, 6.283); g.fill();
+  }
+}
+
+function setBg(t, zoom, shade, hole) {
+  $("bgimg").style.transform = `scale(${zoom})`;
+  $("bgshade").style.background = shade;
+  $("bgclip").style.display = "block";
+  if (hole) {
+    const { x, y, w, h } = hole;
+    $("bgclip").style.clipPath = `polygon(evenodd, 0px 0px, ${W}px 0px, ${W}px ${H}px, 0px ${H}px, 0px 0px, ${x}px ${y}px, ${x + w}px ${y}px, ${x + w}px ${y + h}px, ${x}px ${y + h}px, ${x}px ${y}px)`;
+  } else $("bgclip").style.clipPath = "none";
+}
+
+function typed(line, t) {
+  let n = 0;
+  for (const ts of line.times) if (ts <= t) n++;
+  return n;
+}
+
+function renderIntro(t) {
+  const it = TL.intro;
+  $("intro").style.display = "block";
+  setBg(t, 1.14 - .1 * eOut(lin(t, 0, it.dur)), "radial-gradient(ellipse at 50% 50%, rgba(2,30,14,.35) 0%, rgba(2,22,10,.72) 100%)");
+  drawParticles(t, lin(t, .2, 1.5));
+  // logo
+  const L = $("introLogo");
+  const a = eOut(lin(t, .7, 2.1));
+  L.style.opacity = lin(t, .6, 1.3);
+  L.style.transform = `scale(${.55 + .45 * eBack(lin(t, .7, 2.0))})`;
+  L.querySelector("img").style.filter = `blur(${(1 - a) * 18}px) drop-shadow(0 8px 24px rgba(0,0,0,.5))`;
+  const circ = 2 * Math.PI * 146;
+  $("introRing").setAttribute("stroke-dasharray", circ);
+  $("introRing").setAttribute("stroke-dashoffset", circ * (1 - eInOut(lin(t, .4, 2.0))));
+  $("introRing2").style.opacity = lin(t, 1.6, 2.2);
+  $("introRing2").style.transform = `rotate(${t * 12}deg)`; $("introRing2").style.transformOrigin = "150px 150px";
+  const sh = lin(t, 2.2, 3.0);
+  $("shine").firstElementChild.style.left = `${-50 + sh * 160}%`;
+  $("shine").style.opacity = sh > 0 && sh < 1 ? 1 : 0;
+  // divider
+  const dv = eOut(lin(t, it.l1.times[it.l1.times.length - 1] + .05, it.l2.times[0] - .05));
+  $("introDivider").style.width = `${dv * 900}px`;
+  $("introDividerGem").style.opacity = dv;
+  $("introDividerGem").style.transform = `rotate(${45 + dv * 180}deg) scale(${dv})`;
+  // typing
+  const n1 = typed(it.l1, t), n2 = typed(it.l2, t);
+  const c1 = Array.from(it.l1.text), c2 = Array.from(it.l2.text);
+  const typingEnd = it.l2.times[it.l2.times.length - 1];
+  const blink = (Math.floor(t * 2.2) % 2) === 0;
+  const onLine = t < it.l1.times[0] ? 0 : (n1 < c1.length || t < it.l2.times[0] ? 1 : 2);
+  const showCursor = t >= it.l1.times[0] - .6 && (t < typingEnd + .1 || blink) && t < it.dur - .4;
+  const cur = '<span class="cursor"></span>';
+  $("t1").innerHTML = esc(c1.slice(0, n1).join("")) + (onLine <= 1 && showCursor && (n1 < c1.length || blink || t < it.l1.times[0]) ? cur : "");
+  $("t2").innerHTML = esc(c2.slice(0, n2).join("")) + (onLine === 2 && showCursor ? cur : "");
+  $("t1").style.opacity = 1; $("t2").style.opacity = 1;
+}
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function renderCard(item, t) {
+  const u = t - item.start;
+  $("card").style.display = "block";
+  setBg(t, 1.06 + .05 * (u / item.dur), "linear-gradient(270deg, rgba(2,25,12,.55) 0%, rgba(2,25,12,.15) 60%, rgba(2,25,12,.35) 100%)");
+  drawParticles(t, .8);
+  $("cardNum").textContent = item.number;
+  $("cardTitle").textContent = item.title;
+  $("cardSub").textContent = item.subtitle;
+  const n = eOut(lin(u, .3, .9));
+  $("cardNum").style.opacity = n; $("cardNum").style.transform = `translateY(${(1 - n) * 60}px)`;
+  $("cardLine").style.width = `${eOut(lin(u, .45, 1.1)) * 460}px`;
+  const r = eOut(lin(u, .55, 1.3));
+  $("cardTitle").style.clipPath = `inset(-20px 0 -20px ${(1 - r) * 100}%)`;
+  $("cardTitle").style.transform = `translateX(${(1 - r) * -40}px)`;
+  const s = eOut(lin(u, .95, 1.6));
+  $("cardSub").style.opacity = s; $("cardSub").style.transform = `translateY(${(1 - s) * 24}px)`;
+  $("cardRed").style.width = `${eOut(lin(u, 1.1, 1.7)) * 90}px`;
+}
+
+function renderMedia(item, t) {
+  const u = t - item.start;
+  $("media").style.display = "block";
+  const framed = item.layout === "framed";
+  for (const k in photoEls) photoEls[k].style.display = "none";
+  $("fullShade").style.display = framed ? "none" : "block";
+  if (framed) {
+    setBg(t, 1.04 + .03 * (u / item.dur), "linear-gradient(270deg, rgba(2,25,12,.5) 0%, rgba(2,25,12,.2) 55%, rgba(2,25,12,.45) 100%)", item.kind === "video" ? item.rect : null);
+    drawParticles(t, .45);
+  } else {
+    $("bgclip").style.display = "none";
+  }
+  if (item.kind === "photo") {
+    const box = photoEls[item.id];
+    box.style.display = "block";
+    const r = framed ? item.rect : { x: 0, y: 0, w: W, h: H };
+    Object.assign(box.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+    const p = u / item.dur;
+    const z = item.zoomIn ? 1.0 + .1 * p : 1.1 - .1 * p;
+    const px = (item.panX || 0) * (p - .5) * 30;
+    box.firstElementChild.style.transform = `scale(${z}) translateX(${px}px)`;
+  }
+  // frame
+  const F = $("frame");
+  if (framed) {
+    const r = item.rect;
+    Object.assign(F.style, { display: "block", left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+  } else F.style.display = "none";
+  // panel
+  const P = $("panel");
+  P.className = framed ? "framed" : "full";
+  P.style.display = framed ? "flex" : "block";
+  $("pKickerTxt").textContent = item.kicker;
+  $("pTitle").textContent = item.ctitle;
+  $("pSub").textContent = item.csub;
+  const k = eOut(lin(u, .35, .9)), ti = eOut(lin(u, .5, 1.1)), su = eOut(lin(u, .7, 1.3));
+  $("pKicker").style.opacity = k; $("pKickerBar").style.width = `${k * 80}px`;
+  $("pTitle").style.opacity = ti; $("pTitle").style.transform = `translateX(${(1 - ti) * -50}px)`;
+  $("pSub").style.opacity = su; $("pSub").style.transform = `translateY(${(1 - su) * 20}px)`;
+  let dots = "";
+  for (let i = 0; i < item.count; i++) dots += `<div class="dot ${i === item.index ? "on" : ""}"></div>`;
+  $("pCount").innerHTML = `<span>${AR(item.index + 1)} / ${AR(item.count)}</span>${dots}`;
+  $("pCount").style.opacity = framed ? su : 0;
+  // watermark
+  $("wm").style.display = framed ? "none" : "flex";
+  $("wm").style.opacity = lin(u, .3, .9);
+}
+
+function renderEnding(item, t) {
+  const u = t - item.start;
+  $("ending").style.display = "block";
+  setBg(t, 1.0 + .08 * (u / item.dur), "radial-gradient(ellipse at 50% 45%, rgba(2,30,14,.35) 0%, rgba(2,22,10,.78) 100%)");
+  drawParticles(t, .9);
+  const L = $("endLogo");
+  const a = eOut(lin(u, .5, 1.6));
+  L.style.opacity = a; L.style.transform = `scale(${.6 + .4 * eBack(lin(u, .5, 1.5))})`;
+  const circ = 2 * Math.PI * 146;
+  $("endRing").setAttribute("stroke-dasharray", circ);
+  $("endRing").setAttribute("stroke-dashoffset", circ * (1 - eInOut(lin(u, .4, 1.8))));
+  $("e1").textContent = TL.ending.line1;
+  $("e2").textContent = TL.ending.line2;
+  const b = eOut(lin(u, 1.2, 2.0));
+  $("e1").style.opacity = b; $("e1").style.transform = `translateY(${(1 - b) * 40}px)`;
+  $("eDiv").style.width = `${eOut(lin(u, 1.6, 2.4)) * 800}px`;
+  const c = eOut(lin(u, 2.0, 2.8));
+  $("e2").style.opacity = c; $("e2").style.transform = `translateY(${(1 - c) * 24}px)`;
+  $("black").style.opacity = lin(u, item.dur - 1.4, item.dur - .1);
+}
+
+function drawTransition(t) {
+  const c = $("trans"), g = c.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  const D = TL.transition;
+  let cut = null;
+  for (const cc of TL.cuts) if (Math.abs(t - cc) <= D / 2) { cut = cc; break; }
+  if (cut === null) return;
+  const p = (t - (cut - D / 2)) / D;
+  const Rmax = Math.hypot(W, H) / 2 + 40;
+  const cx = W / 2, cy = H / 2;
+  const drawBg = () => {
+    const s = 1.1, iw = 2222 * s, ih = 1080 * s;
+    g.drawImage(bgImage, cx - iw / 2, cy - ih / 2, iw, ih);
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, Rmax);
+    rg.addColorStop(0, "rgba(2,30,14,.25)"); rg.addColorStop(1, "rgba(2,20,10,.75)");
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  };
+  const ring = (r, w, a) => { if (r <= 0) return; g.strokeStyle = `rgba(226,191,79,${a})`; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.stroke(); };
+  let logoS, logoA, logoRot = 0;
+  if (p < .5) {
+    const q = eIn(clamp(p / .46));
+    const r = q * Rmax;
+    g.save(); g.beginPath(); g.arc(cx, cy, Math.max(r, .1), 0, 6.283); g.clip(); drawBg(); g.restore();
+    ring(r, 10, .95); ring(r * .86, 3, .6); ring(r * 1.08 + 6, 2, .35 * (1 - q));
+    logoS = .25 + .75 * eOut(clamp(p / .5)); logoA = clamp(p / .25); logoRot = (1 - eOut(clamp(p / .5))) * -40;
+  } else {
+    const q = eOut(clamp((p - .54) / .46));
+    const r = q * Rmax;
+    drawBg();
+    g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(cx, cy, Math.max(r, .1), 0, 6.283); g.fill(); g.restore();
+    ring(r, 10, .95 * (1 - q * .3)); ring(r + 26, 3, .55 * (1 - q));
+    logoS = 1 + 1.6 * eIn(clamp((p - .5) / .5)); logoA = 1 - clamp((p - .62) / .3); logoRot = 0;
+  }
+  if (logoA > 0) {
+    const sz = 300 * logoS;
+    g.save(); g.globalAlpha = logoA; g.translate(cx, cy); g.rotate(logoRot * Math.PI / 180);
+    g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 30;
+    g.drawImage(logoImage, -sz / 2, -sz / 2, sz, sz);
+    g.restore();
+    // glint
+    const gl = clamp((p - .38) / .3);
+    if (gl > 0 && gl < 1) {
+      g.save(); g.globalAlpha = logoA * Math.sin(gl * Math.PI) * .8; g.globalCompositeOperation = "lighter";
+      const rg = g.createRadialGradient(cx, cy, 0, cx, cy, sz * .75);
+      rg.addColorStop(0, "rgba(255,240,190,.55)"); rg.addColorStop(1, "rgba(255,240,190,0)");
+      g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, sz * .75, 0, 6.283); g.fill(); g.restore();
+    }
+  }
+}
+
+function render(t) {
+  for (const id of ["intro", "card", "media", "ending"]) $(id).style.display = "none";
+  $("black").style.opacity = t < .5 ? 1 - t / .5 : 0;
+  if (t < TL.intro.dur) renderIntro(t);
+  else {
+    const item = TL.items.find((it) => t >= it.start && t < it.start + it.dur) || TL.items[TL.items.length - 1];
+    if (item.kind === "card") renderCard(item, t);
+    else if (item.kind === "ending") renderEnding(item, t);
+    else renderMedia(item, t);
+  }
+  drawTransition(t);
+  return true;
+}
+window.setup = setup; window.render = render;
+</script>
+</body>
+</html>

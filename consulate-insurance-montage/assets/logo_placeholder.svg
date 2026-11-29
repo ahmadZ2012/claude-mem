@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e27a"/>
+      <stop offset="0.45" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#9c7a18"/>
+    </linearGradient>
+    <radialGradient id="green" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#1f8a52"/>
+      <stop offset="1" stop-color="#05391c"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="248" fill="url(#gold)"/>
+  <circle cx="256" cy="256" r="232" fill="url(#green)"/>
+  <circle cx="256" cy="256" r="212" fill="none" stroke="url(#gold)" stroke-width="4"/>
+  <circle cx="256" cy="256" r="200" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="3 9"/>
+  <!-- crescent -->
+  <path d="M120 230 A140 140 0 0 0 392 230 A150 130 0 0 1 120 230 Z" fill="url(#gold)"/>
+  <!-- five-pointed star -->
+  <polygon fill="url(#gold)" points="256,92 279,163 354,163 293,207 316,278 256,234 196,278 219,207 158,163 233,163"/>
+  <!-- palm & stalk hint -->
+  <path d="M256 300 L256 410" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M256 330 C226 310 196 318 176 340 M256 330 C286 310 316 318 336 340 M256 360 C232 344 206 350 190 368 M256 360 C280 344 306 350 322 368" stroke="url(#gold)" stroke-width="7" fill="none" stroke-linecap="round"/>
+</svg>
