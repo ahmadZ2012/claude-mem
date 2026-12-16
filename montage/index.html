@@ -31,11 +31,11 @@
   .frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform-origin:center; }
   .frame .shine { position:absolute; top:-20%; bottom:-20%; width:30%; left:-40%;
     background:linear-gradient(100deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%); transform:skewX(-18deg); }
-  .land { left:60px; top:70px; width:1160px; height:940px; }
+  .land { left:60px; top:70px; width:1110px; height:940px; }
   .port { left:80px; top:60px; width:760px; height:960px; }
-  .text { position:absolute; right:70px; top:50%; transform:translateY(-50%); text-align:right; }
+  .text { position:absolute; right:140px; top:50%; transform:translateY(-50%); text-align:right; }
   .land ~ .text { width:600px; }
-  .port ~ .text { width:960px; right:60px; }
+  .port ~ .text { width:900px; right:140px; }
   .text.wide { width:1640px; right:140px; text-align:center; }
 
   .kicker { display:inline-block; font-weight:700; font-size:38px; color:#fff; background:linear-gradient(90deg,var(--green),#0d7a51);
@@ -79,6 +79,8 @@
 <div id="mark"></div>
 <div class="topbar"></div><div class="botbar"></div>
 <div id="vign"></div><div id="flash"></div>
+<div id="white" style="position:absolute;inset:0;background:#fff;z-index:70"></div>
+<img id="logo" src="img/logo.png" style="position:absolute;z-index:80;left:0;top:0;transform-origin:0 0">
 </div>
 <script>
 const S = [];
@@ -101,19 +103,19 @@ add(8, imgScene('medal.jpg','land', `
   <div class="h2 el" data-d="0.9">رئيس الجمهورية يوشّح موظفًا شغل العديد من الوظائف</div>
   <div class="h2 el gold" data-d="2.3">وكانت يداه بيضاء من المال العام</div>`, '50% 15%', 1.08));
 
-add(8, imgScene('medal.jpg','land', `
+add(8, plainScene(`
   <div class="p el" data-d="0.4">حين كانت الأوسمة تُمنح تقديرًا للعطاء والوفاء للوطن…</div>
   <div class="h2 el" data-d="1.6">يوشّح الرئيس السيد <span class="gold">إبراهيم ولد سيداتي</span></div>
-  <div class="h2 el gold" data-d="2.8">بوسام ضابط في نظام الاستحقاق الوطني</div>`, '40% 15%', 1.2));
+  <div class="h2 el gold" data-d="2.8">بوسام ضابط في نظام الاستحقاق الوطني</div>`));
 
 add(5, plainScene(`<div class="big el" data-d="0.3" data-k="zoom">توشّح أحدهم…</div>
   <div class="sub el" data-d="1.4">حكاية تستحق أن تُروى</div>`), {flash:true});
 
-add(9, imgScene('portrait.jpg','port', `
+add(9, imgScene('nkc_c.jpg','port', `
   <div class="h2 el" data-d="0.4">لم يبدأ من أعلى السلم،<br>ولم يولد في مكاتب القرار،</div>
   <div class="h2 el gold" data-d="1.9">ولم تكن وراءه محاباة ترفعه فوق أقرانه.</div>
   <div class="rule el" data-d="3.1" data-k="line"></div>
-  <div class="p el" data-d="3.4">بدأ من أول درجات الوظيفة العمومية، وصعد درجة بعد أخرى.</div>`, '50% 25%'));
+  <div class="p el" data-d="3.4">بدأ من أول درجات الوظيفة العمومية، وصعد درجة بعد أخرى.</div>`, '50% 15%'));
 
 add(11, plainScene(`
   <div class="kicker el" data-d="0.2">مسيرة مهنية</div>
@@ -139,9 +141,9 @@ add(9, imgScene('majlis.jpg','land', `
   <div class="h2 el" data-d="0.7">توزيع <span class="gold">المكرمة الرئاسية</span> على الجالية الموريتانية في السعودية</div>
   <div class="p el" data-d="2.5">بين مكة المكرمة والمدينة المنورة، تحرّى أن يصل الحق إلى أهله.</div>`));
 
-add(10, imgScene('hall.jpg','land', `
+add(10, imgScene('tv2.jpg','land', `
   <div class="kicker el" data-d="0.3">ولد سيداتي:</div>
-  <div class="quote el" data-d="0.7">«أقرّ الرئيس الغزواني هذه المكرمة عام 2021، وفاءً لتعهده بعدم ترك الأكثر احتياجًا على قارعة الطريق»</div>`));
+  <div class="quote el" data-d="0.7">«أقرّ الرئيس الغزواني هذه المكرمة عام 2021، وفاءً لتعهده بعدم ترك الأكثر احتياجًا على قارعة الطريق»</div>`, '35% 0%', 1.55));
 
 add(12, plainScene(`
   <div class="kicker el" data-d="0.2">المكرمة الرئاسية</div>
@@ -156,11 +158,11 @@ add(10, imgScene('hall.jpg','land', `
   <div class="p el" data-d="1.4">لم يعتبر ما تبقى من المال مكسبًا عارضًا،</div>
   <div class="h2 el gold" data-d="3.0">بل أعاده إلى الخزينة العامة، كما تقتضي الأمانة.</div>`, '60% center'));
 
-add(10, imgScene('medal.jpg','land', `
+add(10, plainScene(`
   <div class="kicker el" data-d="0.3">ثقة رئيس الجمهورية</div>
   <div class="h2 el" data-d="0.7">بلغ خبر تصرفه رئيس الجمهورية…</div>
   <div class="h2 el gold" data-d="2.1">فأصرّ على حضوره ضمن الموشّحين</div>
-  <div class="p el" data-d="3.5">تقديرًا لرجل جسّد معنى النزاهة.</div>`, '75% 15%', 1.15), {flash:true});
+  <div class="p el" data-d="3.5">تقديرًا لرجل جسّد معنى النزاهة.</div>`), {flash:true});
 
 add(13, plainScene(`
   <div class="kicker el" data-d="0.2">توجيهات 2026: صرف كامل المخصصات</div>
@@ -172,16 +174,16 @@ add(13, plainScene(`
     <div class="step el" data-d="4.8" data-k="slide"><span class="dot">4</span><div>الحالات الاجتماعية<small>ومنها الأسر التي تعيل الأيتام</small></div></div>
   </div>`));
 
-add(10, imgScene('majlis.jpg','land', `
+add(10, plainScene(`
   <div class="kicker el" data-d="0.3">شفافية التوزيع</div>
   <div class="p el" data-d="0.7">لجنة من المفتش العام وعضو من القنصلية</div>
   <div class="p el" data-d="1.7">توزيع علني بحضور الجالية</div>
-  <div class="h2 el gold" data-d="2.9">بلا أي اعتبارات سياسية أو حزبية</div>`, '30% center'));
+  <div class="h2 el gold" data-d="2.9">بلا أي اعتبارات سياسية أو حزبية</div>`));
 
-add(10, imgScene('portrait.jpg','port', `
-  <div class="quote el" data-d="0.4" style="font-size:80px">إن المناصب قد تُمنح،<br><span class="gold">لكن المكانة تُكتسب.</span></div>
+add(10, imgScene('tv1.jpg','land', `
+  <div class="quote el" data-d="0.4" style="font-size:68px">إن المناصب قد تُمنح،<br><span class="gold">لكن المكانة تُكتسب.</span></div>
   <div class="rule el" data-d="2.0" data-k="line"></div>
-  <div class="p el" data-d="2.4">رسالة إلى كل شاب يعتقد أن غياب الواسطة يغلق أبواب المستقبل.</div>`, '50% 20%'));
+  <div class="p el" data-d="2.4">رسالة إلى كل شاب يعتقد أن غياب الواسطة يغلق أبواب المستقبل.</div>`, '30% 20%'));
 
 add(9, plainScene(`
   <div class="sub el" data-d="0.3" style="font-size:52px">هنيئًا لمن جعل من العمل سيرة، ومن الأمانة مبدأ</div>
@@ -190,7 +192,7 @@ add(9, plainScene(`
 
 // ---------- build ----------
 const stage = document.getElementById('stage');
-let t0 = 0;
+const INTRO = 1.8, OUTRO = 1.4; let t0 = INTRO;
 for (const s of S) {
   s.start = t0; t0 += s.dur;
   const d = document.createElement('div'); d.className = 'scene'; d.innerHTML = s.html; stage.appendChild(d); s.el = d;
@@ -198,7 +200,7 @@ for (const s of S) {
   s.kb = d.querySelector('.kb'); s.frame = d.querySelector('.frame'); s.shine = d.querySelector('.shine');
   s.nums = [...d.querySelectorAll('[data-count]')];
 }
-window.TOTAL = t0;
+window.TOTAL = t0 + OUTRO; const MEND = t0;
 
 // floating gold dust (deterministic)
 const dustL = document.getElementById('dustL'); const D = [];
@@ -217,7 +219,16 @@ window.setT = t => {
   document.getElementById('rays').style.transform = `rotate(${t*2.5}deg)`;
   D.forEach(p => { const y = ((p.y + p.vy*t) % 1180 + 1180) % 1180 - 50, x = p.x + p.vx*t + Math.sin(t*.6+p.ph)*30;
     p.e.style.transform = `translate(${x}px,${y}px)`; p.e.style.opacity = p.a * (.6 + .4*Math.sin(t*1.3+p.ph)); });
-  document.getElementById('mark').style.opacity = clamp((t-1)/1) * clamp((TOTAL - t - 1.5)/1);
+  document.getElementById('mark').style.opacity = clamp((t-INTRO)/1) * clamp((MEND - t)/1);
+  { // logo: from intro end position to top-right corner, and white in/out
+    const A = {x:852.6, y:52.3, w:217.1}, B = {x:1920-36-74, y:30, w:74};
+    const k = clamp((t - 0.3) / 1.5), sm = k*k*(3-2*k);
+    const x = A.x + (B.x-A.x)*sm, y = A.y + (B.y-A.y)*sm, w = A.w + (B.w-A.w)*sm;
+    const L = document.getElementById('logo'); L.style.transform = `translate(${x}px,${y}px) scale(${w/L.naturalWidth})`;
+    L.style.opacity = clamp((MEND + 0.6 - t) / 0.8);
+    L.style.filter = `drop-shadow(0 ${4+8*sm}px ${6+8*sm}px rgba(0,0,0,${.12+.18*sm}))`;
+    document.getElementById('white').style.opacity = Math.max(clamp(1 - (t - 0.6) / 1.0), clamp((t - MEND) / 1.0));
+  }
 
   let flash = 0;
   S.forEach((s, i) => {
