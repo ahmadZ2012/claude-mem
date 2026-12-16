@@ -121,30 +121,28 @@ add(7, imgScene('portrait.jpg','port', `
   <div class="h1 el" data-d="0.9">إبراهيم ولد سيداتي</div>
   <div class="rule el" data-d="1.3" data-k="line"></div>
   <div class="h2 el gold" data-d="1.6">المفتش العام لوزارة<br>الاقتصاد والمالية</div>
-  <div class="p el" data-d="2.5">من رئيس مصلحة… إلى مفتش عام</div>`, '50% 20%'));
+  <div class="p el" data-d="2.5">المشرف على توزيع المكرمة الرئاسية للجالية الموريتانية في السعودية</div>`, '50% 20%'));
 
+// 1 — الخبر
 add(8, imgScene('medal.jpg','land', `
   <div class="kicker el" data-d="0.4">الذكرى 66 لعيد الاستقلال</div>
-  <div class="h2 el" data-d="0.9">رئيس الجمهورية يوشّح موظفًا شغل العديد من الوظائف</div>
-  <div class="h2 el gold" data-d="2.3">وكانت يداه بيضاء من المال العام</div>`, '50% 15%', 1.08));
+  <div class="h2 el" data-d="0.9">رئيس الجمهورية يوشّح إبراهيم ولد سيداتي</div>
+  <div class="h2 el gold" data-d="2.2">بوسام ضابط في نظام الاستحقاق الوطني</div>`, '50% 15%', 1.08));
 
-add(8, plainScene(`
-  <div class="p el" data-d="0.4">حين كانت الأوسمة تُمنح تقديرًا للعطاء والوفاء للوطن…</div>
-  <div class="h2 el" data-d="1.6">يوشّح الرئيس السيد <span class="gold">إبراهيم ولد سيداتي</span></div>
-  <div class="h2 el gold" data-d="2.8">بوسام ضابط في نظام الاستحقاق الوطني</div>`));
+// 2 — عنوان
+add(5, plainScene(`<div class="big el" data-d="0.3" data-k="zoom" style="font-size:150px">من هو؟</div>
+  <div class="sub el" data-d="1.4">مسيرة في الإدارة العمومية</div>`), {flash:true});
 
-add(5, plainScene(`<div class="big el" data-d="0.3" data-k="zoom">توشّح أحدهم…</div>
-  <div class="sub el" data-d="1.4">حكاية تستحق أن تُروى</div>`), {flash:true});
-
+// 3 — البدايات
 add(9, imgScene('nkc_c.jpg','port', `
-  <div class="h2 el" data-d="0.4">لم يبدأ من أعلى السلم،<br>ولم يولد في مكاتب القرار،</div>
-  <div class="h2 el gold" data-d="1.9">ولم تكن وراءه محاباة ترفعه فوق أقرانه.</div>
-  <div class="rule el" data-d="3.1" data-k="line"></div>
-  <div class="p el" data-d="3.4">بدأ من أول درجات الوظيفة العمومية، وصعد درجة بعد أخرى.</div>`, '50% 15%'));
+  <div class="kicker el" data-d="0.3">البدايات</div>
+  <div class="h2 el" data-d="0.7">بدأ موظفًا في وزارة الصحة</div>
+  <div class="p el" data-d="1.9">وتدرّج في الوظيفة العمومية من أولى درجاتها، دون واسطة أو قفز فوق المراحل.</div>`, '50% 15%'));
 
+// 4 — المسار
 add(11, plainScene(`
-  <div class="kicker el" data-d="0.2">مسيرة مهنية</div>
-  <div class="h2 el" data-d="0.6">تعددت المواقع… والثابت: <span class="gold">المسؤولية أمانة لا امتياز</span></div>
+  <div class="kicker el" data-d="0.2">المسار المهني</div>
+  <div class="h2 el" data-d="0.6">خبرة متراكمة في <span class="gold">التسيير الإداري والمالي</span></div>
   <div class="chain">
     <span class="chip el" data-d="1.5" data-k="pop">وزارة الصحة</span><span class="arrow el" data-d="1.8">←</span>
     <span class="chip el" data-d="2.1" data-k="pop">الوظيفة العمومية</span><span class="arrow el" data-d="2.4">←</span>
@@ -158,40 +156,57 @@ add(11, plainScene(`
     <span class="chip on el" data-d="6.7" data-k="pop">مفتش عام</span>
   </div>`));
 
-add(6, plainScene(`<div class="big el" data-d="0.3" data-k="zoom" style="font-size:160px">توشّح أحدهم…</div>
-  <div class="sub el" data-d="1.5">لأن الأمانة <span class="gold">قالت كلمتها</span></div>`), {flash:true});
+// 5 — عنوان المهمة
+add(5, plainScene(`<div class="big el" data-d="0.3" data-k="zoom" style="font-size:140px">المهمة</div>
+  <div class="sub el" data-d="1.4">الإشراف على <span class="gold">المكرمة الرئاسية</span></div>`), {flash:true});
 
+// 6 — التكليف
 add(9, imgScene('majlis.jpg','land', `
-  <div class="kicker el" data-d="0.3">مهمة بثقة الرئيس</div>
-  <div class="h2 el" data-d="0.7">توزيع <span class="gold">المكرمة الرئاسية</span> على الجالية الموريتانية في السعودية</div>
-  <div class="p el" data-d="2.5">بين مكة المكرمة والمدينة المنورة، تحرّى أن يصل الحق إلى أهله.</div>`));
+  <div class="kicker el" data-d="0.3">تكليف 2025</div>
+  <div class="h2 el" data-d="0.7">الإشراف على توزيع <span class="gold">المكرمة الرئاسية</span> على الموريتانيين الأكثر احتياجًا في السعودية</div>
+  <div class="p el" data-d="2.5">تنقّل بين مكة المكرمة والمدينة المنورة لإحصاء المستفيدين وتسليمهم مستحقاتهم.</div>`));
 
+// 7 — أصل المكرمة
 add(10, imgScene('tv2.jpg','land', `
   <div class="kicker el" data-d="0.3">ولد سيداتي:</div>
   <div class="quote el" data-d="0.7">«أقرّ الرئيس الغزواني هذه المكرمة عام 2021، وفاءً لتعهده بعدم ترك الأكثر احتياجًا على قارعة الطريق»</div>`, '35% 0%', 1.55));
 
-add(12, plainScene(`
-  <div class="kicker el" data-d="0.2">المكرمة الرئاسية</div>
-  <div class="stats">
-    <div class="stat el" data-d="0.8" data-k="pop"><div class="num" data-count="100">100</div><div class="lbl">مليون أوقية<br>مخصصات 2026</div></div>
-    <div class="stat el" data-d="1.8" data-k="pop"><div class="num" data-count="900" data-pre="~">~900</div><div class="lbl">مستفيد<br>أغلبهم كبار السن</div></div>
-    <div class="stat el" data-d="2.8" data-k="pop"><div class="num" data-count="25" data-pre="+">+25</div><div class="lbl">مليون أوقية فائض 2025<br>أُعيدت إلى الخزينة</div></div>
+// 8 — تحديث اللوائح
+add(10, plainScene(`
+  <div class="kicker el" data-d="0.2">أول خطوة: تحديث اللوائح</div>
+  <div class="h2 el" data-d="0.6">مراجعة اللوائح السابقة واستبعاد من لم يعد يستوفي الشروط</div>
+  <div class="steps" style="width:1100px;margin:24px auto 0;text-align:right">
+    <div class="step el" data-d="1.8" data-k="slide"><span class="dot">✓</span><div>المتوفَّون</div></div>
+    <div class="step el" data-d="2.6" data-k="slide"><span class="dot">✓</span><div>العائدون نهائيًا إلى موريتانيا</div></div>
+    <div class="step el" data-d="3.4" data-k="slide"><span class="dot">✓</span><div>من تحسّنت ظروفهم المعيشية</div></div>
   </div>`));
 
+// 9 — إعادة الفائض
 add(10, imgScene('hall.jpg','land', `
-  <div class="h2 el" data-d="0.4">وحين انتهت المهمة…</div>
-  <div class="p el" data-d="1.4">لم يعتبر ما تبقى من المال مكسبًا عارضًا،</div>
-  <div class="h2 el gold" data-d="3.0">بل أعاده إلى الخزينة العامة، كما تقتضي الأمانة.</div>`, '60% center'));
+  <div class="kicker el" data-d="0.3">حصيلة 2025</div>
+  <div class="p el" data-d="0.7">بعد استكمال التوزيع على المسجّلين، بقي أكثر من 25 مليون أوقية،</div>
+  <div class="h2 el gold" data-d="2.2">أُعيدت كاملة إلى حساب الخزينة العامة</div>
+  <div class="p el" data-d="3.4">لعدم صدور تعليمات بصرفها.</div>`, '60% center'));
 
-add(10, plainScene(`
-  <div class="kicker el" data-d="0.3">ثقة رئيس الجمهورية</div>
-  <div class="h2 el" data-d="0.7">بلغ خبر تصرفه رئيس الجمهورية…</div>
-  <div class="h2 el gold" data-d="2.1">فأصرّ على حضوره ضمن الموشّحين</div>
-  <div class="p el" data-d="3.5">تقديرًا لرجل جسّد معنى النزاهة.</div>`), {flash:true});
+// 10 — ثقة متجددة
+add(9, plainScene(`
+  <div class="kicker el" data-d="0.3">ثقة متجددة</div>
+  <div class="h2 el" data-d="0.7">بلغ تصرفه رئيس الجمهورية، فأصرّ على حضوره ضمن الموشّحين</div>
+  <div class="p el" data-d="2.2">وجُدّد تكليفه بالإشراف على مكرمة 2026</div>`));
 
+// 11 — أرقام 2026
+add(12, plainScene(`
+  <div class="kicker el" data-d="0.2">مكرمة 2026</div>
+  <div class="stats">
+    <div class="stat el" data-d="0.8" data-k="pop"><div class="num" data-count="100">100</div><div class="lbl">مليون أوقية<br>مخصصات العام</div></div>
+    <div class="stat el" data-d="1.8" data-k="pop"><div class="num" data-count="900" data-pre="~">~900</div><div class="lbl">مستفيد<br>أغلبهم كبار السن</div></div>
+    <div class="stat el" data-d="2.8" data-k="pop"><div class="num" data-count="100" data-suf="%">100%</div><div class="lbl">صرف كامل المخصصات<br>دون إعادة فائض</div></div>
+  </div>`));
+
+// 12 — الأولويات
 add(13, plainScene(`
-  <div class="kicker el" data-d="0.2">توجيهات 2026: صرف كامل المخصصات</div>
-  <div class="h2 el" data-d="0.6">الأولوية للمستفيدين الجدد</div>
+  <div class="kicker el" data-d="0.2">معايير المستفيدين الجدد</div>
+  <div class="h2 el" data-d="0.6">الأولوية حسب درجة الاحتياج</div>
   <div class="steps" style="width:1400px;margin:24px auto 0;text-align:right">
     <div class="step el" data-d="1.4" data-k="slide"><span class="dot">1</span><div>لا معيل لهم ويعانون أمراضًا خطيرة<small>السرطان، الفشل الكلوي، فشل عضلة القلب</small></div></div>
     <div class="step el" data-d="2.6" data-k="slide"><span class="dot">2</span><div>لا معيل لهم ويعانون أمراضًا مزمنة<small>السكري، ارتفاع ضغط الدم</small></div></div>
@@ -199,21 +214,32 @@ add(13, plainScene(`
     <div class="step el" data-d="4.8" data-k="slide"><span class="dot">4</span><div>الحالات الاجتماعية<small>ومنها الأسر التي تعيل الأيتام</small></div></div>
   </div>`));
 
+// 13 — آلية التسجيل
+add(9, plainScene(`
+  <div class="kicker el" data-d="0.3">آلية التسجيل</div>
+  <div class="h2 el" data-d="0.7">ترشيحات المعرّفين أو طلبات مدعومة بشهادة جماعة</div>
+  <div class="p el" data-d="2.2">المعرّفون لا يتقاضون أجرًا، ولا تمنحهم صفتهم أي امتياز في الاستفادة.</div>`));
+
+// 14 — الشفافية
 add(10, plainScene(`
   <div class="kicker el" data-d="0.3">شفافية التوزيع</div>
-  <div class="p el" data-d="0.7">لجنة من المفتش العام وعضو من القنصلية</div>
-  <div class="p el" data-d="1.7">توزيع علني بحضور الجالية</div>
-  <div class="h2 el gold" data-d="2.9">بلا أي اعتبارات سياسية أو حزبية</div>`));
+  <div class="p el" data-d="0.7">بإشراف مباشر من المفتش العام</div>
+  <div class="p el" data-d="1.5">والقنصلية قدّمت دعمًا لوجستيًا فقط</div>
+  <div class="p el" data-d="2.3">توزيع علني بحضور أفراد الجالية</div>
+  <div class="h2 el gold" data-d="3.2">بلا أي اعتبارات سياسية أو حزبية</div>`));
 
+// 15 — الانطلاق
 add(10, imgScene('tv1.jpg','land', `
-  <div class="quote el" data-d="0.4" style="font-size:68px">إن المناصب قد تُمنح،<br><span class="gold">لكن المكانة تُكتسب.</span></div>
-  <div class="rule el" data-d="2.0" data-k="line"></div>
-  <div class="p el" data-d="2.4">رسالة إلى كل شاب يعتقد أن غياب الواسطة يغلق أبواب المستقبل.</div>`, '30% 20%'));
+  <div class="kicker el" data-d="0.3">انطلاق توزيع 2026</div>
+  <div class="h2 el" data-d="0.7">انطلق التوزيع مساء الأربعاء، بالتزامن مع مرور رئيس الجمهورية</div>
+  <div class="p el" data-d="2.3">بدءًا بالمستفيدين في اللوائح المحدّثة، ثم الحالات الجديدة حتى صرف كامل المبلغ.</div>`, '30% 20%'));
 
-add(9, plainScene(`
-  <div class="sub el" data-d="0.3" style="font-size:52px">هنيئًا لمن جعل من العمل سيرة، ومن الأمانة مبدأ</div>
-  <div class="big el" data-d="1.8" data-k="zoom" style="font-size:170px">توشّح أحدهم…</div>
-  <div class="sub el gold" data-d="3.2">فاستحق أن تُروى حكايته</div>`), {flash:true, end:true});
+// 16 — خاتمة تعريفية
+add(8, plainScene(`
+  <div class="h1 el" data-d="0.3">إبراهيم ولد سيداتي</div>
+  <div class="rule el" data-d="0.9" data-k="line"></div>
+  <div class="h2 el gold" data-d="1.2">المفتش العام لوزارة الاقتصاد والمالية</div>
+  <div class="p el" data-d="2.0">المشرف على توزيع المكرمة الرئاسية للجالية الموريتانية في المملكة العربية السعودية</div>`), {end:true});
 
 // ---------- build ----------
 const stage = document.getElementById('stage');
@@ -291,7 +317,7 @@ window.setT = t => {
       else { e.style.transform = `translateY(${(1-kk)*40}px)`; e.style.filter = kk < 1 ? `blur(${(1-kk)*8}px)` : 'none'; }
     });
     s.nums.forEach(n => { const st = s.els.find(x => x.e.contains(n)); const k = ease((lt - st.d) / 1.6);
-      n.textContent = (n.dataset.pre || '') + Math.round(k * +n.dataset.count); });
+      n.textContent = (n.dataset.pre || '') + Math.round(k * +n.dataset.count) + (n.dataset.suf || ''); });
   });
   document.getElementById('flash').style.opacity = flash * .7;
 };

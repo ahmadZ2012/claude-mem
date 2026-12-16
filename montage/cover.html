@@ -26,8 +26,10 @@
   .role { font-weight:700; font-size:48px; color:#a87708; margin-top:8px; }
   .rule { width:240px; height:8px; background:linear-gradient(90deg,#c8961e,#f0cd6a); border-radius:4px; margin:26px auto; }
   .logo { position:absolute; }
-  .h .logo { right:34px; top:44px; height:330px; } .v .logo { right:28px; top:44px; height:330px; }
+  .h .logo { right:40px; top:40px; width:340px; } .v .logo { right:28px; top:44px; height:330px; }
   .v .big { font-size:140px; } .v .name { font-size:92px; }
+  .note { font-weight:600; font-size:44px; color:#26443b; line-height:1.5; margin-top:24px; }
+  .v .note { font-size:40px; }
 </style>
 </head>
 <body>
@@ -35,15 +37,15 @@
   <div class="emb"></div>
   <div class="photo"><img src="img/portrait.jpg"></div>
   <div class="txt">
-    <div class="kick">الذكرى 66 لعيد الاستقلال</div>
-    <div class="big">توشّح أحدهم…</div>
+    <div class="kick">بطاقة تعريفية</div>
+    <div class="name" style="margin-top:20px">إبراهيم ولد سيداتي</div>
     <div class="rule"></div>
-    <div class="name">إبراهيم ولد سيداتي</div>
     <div class="role">المفتش العام لوزارة الاقتصاد والمالية</div>
+    <div class="note">المشرف على توزيع المكرمة الرئاسية<br>للجالية الموريتانية في السعودية</div>
   </div>
-  <img class="logo" src="img/logo.png">
+  <img class="logo" id="lg" src="img/logo.png">
   <div class="bar t"></div><div class="bar b"></div>
 </div>
-<script>document.body.className = location.hash.slice(1) || 'h';</script>
+<script>document.body.className = location.hash.slice(1) || 'h'; if (document.body.className === 'h') document.getElementById('lg').src = 'img/logo_h.png';</script>
 </body>
 </html>
