@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=block" rel="stylesheet">
+<style>
+  :root { --gold:#e0b042; --gold2:#f6d77a; --green:#06382a; --deep:#03211a; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:var(--deep); font-family:'Cairo',sans-serif; color:#fff; }
+  .scene { position:absolute; inset:0; opacity:0; overflow:hidden; }
+  .bg { position:absolute; inset:-60px; background-size:cover; background-position:center; filter:blur(28px) brightness(.38) saturate(1.1); }
+  .tint { position:absolute; inset:0; background:linear-gradient(90deg, rgba(3,33,26,.25) 0%, rgba(3,33,26,.75) 55%, rgba(3,33,26,.92) 100%); }
+  .plain { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%, #0b5a43 0%, var(--green) 45%, var(--deep) 100%); }
+  .pattern { position:absolute; inset:0; opacity:.07;
+    background-image:radial-gradient(circle at 25% 25%, var(--gold) 2px, transparent 3px), radial-gradient(circle at 75% 75%, var(--gold) 2px, transparent 3px);
+    background-size:60px 60px; }
+  .frame { position:absolute; overflow:hidden; border:6px solid var(--gold); border-radius:18px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 14px rgba(224,176,66,.15); }
+  .frame img { width:100%; height:100%; object-fit:cover; display:block; transform-origin:center; }
+  .land { left:28px; right:28px; top:28px; bottom:40px; border-width:4px; }
+  .port { left:28px; top:28px; bottom:40px; width:800px; border-width:4px; }
+  .shade { position:absolute; left:28px; right:28px; bottom:40px; height:62%; border-radius:0 0 18px 18px; background:linear-gradient(180deg, rgba(3,33,26,0) 0%, rgba(3,33,26,.78) 45%, rgba(3,33,26,.95) 100%); }
+  .text.over { top:auto; bottom:90px; left:140px; right:140px; width:auto; transform:none; text-align:center; }
+  .text.over .rule { margin:20px auto; }
+  .text.over .h1 { font-size:66px; } .text.over .h2 { font-size:48px; } .text.over .p { font-size:40px; margin-top:12px; } .text.over .quote { font-size:50px; }
+  
+  .text { position:absolute; right:100px; top:50%; transform:translateY(-50%); width:880px; text-align:right; }
+  .text.wide { width:1500px; right:210px; text-align:center; }
+  .kicker { display:inline-block; font-weight:700; font-size:34px; color:var(--deep); background:var(--gold); padding:4px 26px 8px; border-radius:8px; margin-bottom:28px; }
+  .h1 { font-weight:900; font-size:72px; line-height:1.35; color:#fff; text-shadow:0 4px 20px rgba(0,0,0,.5); }
+  .h2 { font-weight:700; font-size:52px; line-height:1.5; color:#fff; }
+  .p  { font-weight:600; font-size:44px; line-height:1.65; color:#eef3ef; margin-top:22px; }
+  .gold { color:var(--gold2); }
+  .quote { font-family:'Amiri',serif; font-weight:700; font-size:58px; line-height:1.7; color:#fff; }
+  .rule { height:5px; width:180px; background:var(--gold); border-radius:3px; margin:26px 0 26px auto; }
+  .wide .rule { margin:30px auto; }
+  .big { font-family:'Amiri',serif; font-weight:700; font-size:150px; color:var(--gold2); text-shadow:0 8px 40px rgba(0,0,0,.6); line-height:1.4; }
+  .sub { font-weight:700; font-size:56px; color:#fff; margin-top:10px; }
+  .el { opacity:0; }
+  /* steps / stats */
+  .steps { display:flex; flex-direction:column; gap:18px; margin-top:20px; }
+  .step { display:flex; align-items:center; gap:24px; font-size:44px; font-weight:700; }
+  .dot { width:58px; height:58px; flex:none; border-radius:50%; background:var(--gold); color:var(--deep); font-weight:900; font-size:32px; display:flex; align-items:center; justify-content:center; }
+  .step small { display:block; font-size:32px; font-weight:400; color:#cfe0d8; line-height:1.4; }
+  .stats { display:flex; gap:50px; justify-content:center; margin-top:50px; }
+  .stat { width:440px; padding:40px 20px; border:3px solid var(--gold); border-radius:20px; background:rgba(0,0,0,.25); text-align:center; }
+  .num { direction:ltr; font-weight:900; font-size:96px; color:var(--gold2); line-height:1.2; }
+  .lbl { font-weight:600; font-size:36px; line-height:1.45; margin-top:10px; }
+  .chain { display:flex; flex-wrap:wrap; gap:16px 14px; justify-content:center; align-items:center; margin-top:34px; }
+  .chip { font-weight:700; font-size:40px; padding:10px 30px 14px; border-radius:40px; border:3px solid var(--gold); background:rgba(0,0,0,.3); }
+  .chip.on { background:var(--gold); color:var(--deep); }
+  .arrow { font-size:44px; color:var(--gold); font-weight:900; }
+  .nameplate { position:absolute; left:0; right:0; bottom:90px; text-align:center; }
+  .bar { position:absolute; left:0; right:0; bottom:0; height:12px; background:linear-gradient(90deg,var(--green),var(--gold),var(--green)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const S = [];
+const add = (dur, html) => S.push({dur, html});
+const imgScene = (img, shape, inner) => `
+  <div class="bg" style="background-image:url(img/${img})"></div><div class="tint"></div>
+  <div class="frame ${shape}"><img class="kb" data-s="${img==='medal.jpg'?1.08:1}" style="object-position:${img==='medal.jpg'?'50% 15%':'center'}" src="img/${img}"></div>
+  ${shape==='land'?'<div class="shade"></div>':''}<div class="text ${shape==='land'?'over':''}">${inner}</div><div class="bar"></div>`;
+const plainScene = inner => `<div class="plain"></div><div class="pattern"></div><div class="text wide">${inner}</div><div class="bar"></div>`;
+
+// 0 — بطاقة تعريفية قبل الفيديو
+add(7, imgScene('portrait.jpg','port', `
+  <div class="kicker el" data-d="0.4">بطاقة تعريفية</div>
+  <div class="h1 el" data-d="0.8">إبراهيم ولد سيداتي</div>
+  <div class="rule el" data-d="1.2"></div>
+  <div class="h2 el gold" data-d="1.5">المفتش العام لوزارة الاقتصاد والمالية</div>
+  <div class="p el" data-d="2.3">مسيرة طويلة في الوظيفة العمومية<br>من رئيس مصلحة… إلى مفتش عام</div>`));
+
+// 1 — العنوان
+add(8, imgScene('medal.jpg','land', `
+  <div class="kicker el" data-d="0.3">الذكرى السادسة والستون لعيد الاستقلال الوطني</div>
+  <div class="h1 el" data-d="0.8">رئيس الجمهورية يوشّح موظفًا شغل العديد من الوظائف</div>
+  <div class="h2 el gold" data-d="2.0">وكانت يداه بيضاء من المال العام</div>`));
+
+// 2
+add(8, imgScene('medal.jpg','land', `
+  <div class="p el" data-d="0.3">حين كانت الأوسمة تُمنح تقديرًا للعطاء والوفاء للوطن…</div>
+  <div class="h2 el" data-d="1.4">اختار رئيس الجمهورية أن يوشّح السيد <span class="gold">إبراهيم ولد سيداتي</span></div>
+  <div class="h2 el gold" data-d="2.6">بوسام ضابط في نظام الاستحقاق الوطني</div>`));
+
+// 3
+add(5, plainScene(`<div class="big el" data-d="0.3">توشّح أحدهم…</div>
+  <div class="sub el" data-d="1.3">حكاية تستحق أن تُروى</div>`));
+
+// 4
+add(9, imgScene('portrait.jpg','port', `
+  <div class="h2 el" data-d="0.3">لم يبدأ من أعلى السلم،<br>ولم يولد في مكاتب القرار،</div>
+  <div class="h2 el gold" data-d="1.8">ولم تكن وراءه محاباة ترفعه فوق أقرانه.</div>
+  <div class="rule el" data-d="3.0"></div>
+  <div class="p el" data-d="3.3">بدأ من أول درجات الوظيفة العمومية، وصعد درجة بعد أخرى، مؤمنًا بأن لكل مجتهد نصيبًا.</div>`));
+
+// 5 — المسار
+add(11, plainScene(`
+  <div class="kicker el" data-d="0.2">مسيرة مهنية</div>
+  <div class="h2 el" data-d="0.5">تعددت المواقع… والثابت واحد: <span class="gold">المسؤولية أمانة لا امتياز</span></div>
+  <div class="chain">
+    <span class="chip el" data-d="1.4">وزارة الصحة</span><span class="arrow el" data-d="1.7">←</span>
+    <span class="chip el" data-d="2.0">الوظيفة العمومية</span><span class="arrow el" data-d="2.3">←</span>
+    <span class="chip el" data-d="2.6">الشباب والرياضة</span><span class="arrow el" data-d="2.9">←</span>
+    <span class="chip el" data-d="3.2">الاقتصاد</span><span class="arrow el" data-d="3.5">←</span>
+    <span class="chip el" data-d="3.8">الاقتصاد والمالية</span>
+  </div>
+  <div class="chain" style="margin-top:50px">
+    <span class="chip el" data-d="5.0">رئيس مصلحة</span><span class="arrow el" data-d="5.4">←</span>
+    <span class="chip el" data-d="5.8">مدير الشؤون الإدارية والمالية</span><span class="arrow el" data-d="6.2">←</span>
+    <span class="chip on el" data-d="6.6">مفتش عام</span>
+  </div>`));
+
+// 6
+add(6, plainScene(`<div class="big el" data-d="0.3" style="font-size:120px">توشّح أحدهم…</div>
+  <div class="sub el" data-d="1.4">لأن الأمانة، في لحظة من اللحظات، <span class="gold">قالت كلمتها</span></div>`));
+
+// 7 — المهمة
+add(9, imgScene('majlis.jpg','land', `
+  <div class="kicker el" data-d="0.2">مهمة بثقة رئيس الجمهورية</div>
+  <div class="h2 el" data-d="0.6">الإشراف على توزيع <span class="gold">المكرمة الرئاسية</span> لأفراد الجالية الموريتانية في المملكة العربية السعودية</div>
+  <div class="p el" data-d="2.4">بين مكة المكرمة والمدينة المنورة… أحصى المستفيدين، ووزّع المنح وفق التعليمات، وتحرّى أن يصل الحق إلى أهله.</div>`));
+
+// 8 — المكرمة منذ 2021
+add(10, imgScene('hall.jpg','land', `
+  <div class="kicker el" data-d="0.2">ولد سيداتي:</div>
+  <div class="quote el" data-d="0.6">«أقرّ الرئيس محمد ولد الشيخ الغزواني هذه المكرمة عام 2021، وفاءً لما أعلنه في حملته عام 2019 بعدم ترك المواطنين الأكثر احتياجًا على قارعة الطريق»</div>`));
+
+// 9 — الأرقام
+add(12, plainScene(`
+  <div class="kicker el" data-d="0.2">المكرمة الرئاسية</div>
+  <div class="stats">
+    <div class="stat el" data-d="0.8"><div class="num" data-count="100">100</div><div class="lbl">مليون أوقية<br>مخصصات 2026</div></div>
+    <div class="stat el" data-d="1.8"><div class="num" data-count="900" data-pre="~">~900</div><div class="lbl">مستفيد<br>أغلبهم من كبار السن</div></div>
+    <div class="stat el" data-d="2.8"><div class="num" data-count="25" data-pre="+">+25</div><div class="lbl">مليون أوقية من فائض 2025<br>أُعيدت إلى الخزينة العامة</div></div>
+  </div>`));
+
+// 10 — الإعادة إلى الخزينة
+add(10, imgScene('hall.jpg','land', `
+  <div class="h2 el" data-d="0.3">وحين انتهت المهمة…</div>
+  <div class="p el" data-d="1.3">لم يعتبر ما تبقى من المال مكسبًا عارضًا أو أمرًا يمكن التغاضي عنه،</div>
+  <div class="h2 el gold" data-d="3.0">بل أعاده إلى الخزينة العامة، كما تقتضي الأمانة وكما يمليه الضمير.</div>`));
+
+// 11 — ثقة الرئيس
+add(10, imgScene('medal.jpg','land', `
+  <div class="kicker el" data-d="0.2">ثقة رئيس الجمهورية</div>
+  <div class="h2 el" data-d="0.6">بلغ خبر تصرفه رئيس الجمهورية…</div>
+  <div class="h2 el gold" data-d="2.0">فأصرّ على حضوره ضمن الموشّحين،</div>
+  <div class="p el" data-d="3.4">تقديرًا لسلوكه، واعترافًا بقيمة رجل جسّد في موقف عملي معنى النزاهة والمسؤولية.</div>`));
+
+// 12 — أولويات 2026
+add(13, plainScene(`
+  <div class="kicker el" data-d="0.2">توجيهات 2026: صرف كامل المخصصات وتوسيع دائرة المستفيدين</div>
+  <div class="h2 el" data-d="0.6">الأولوية للمستفيدين الجدد</div>
+  <div class="steps" style="width:1250px;margin:20px auto 0;text-align:right">
+    <div class="step el" data-d="1.4"><span class="dot">1</span><div>من لا معيل لهم ويعانون أمراضًا خطيرة<small>السرطان، الفشل الكلوي، فشل عضلة القلب</small></div></div>
+    <div class="step el" data-d="2.6"><span class="dot">2</span><div>من لا معيل لهم ويعانون أمراضًا مزمنة<small>السكري، ارتفاع ضغط الدم</small></div></div>
+    <div class="step el" data-d="3.8"><span class="dot">3</span><div>من لا معيل لهم من غير المرضى</div></div>
+    <div class="step el" data-d="4.8"><span class="dot">4</span><div>الحالات الاجتماعية الأخرى<small>ومن بينها الأسر التي تعيل الأيتام</small></div></div>
+  </div>`));
+
+// 13 — الشفافية
+add(10, imgScene('majlis.jpg','land', `
+  <div class="kicker el" data-d="0.2">شفافية التوزيع</div>
+  <div class="p el" data-d="0.6">لجنة من المفتش العام وعضو من القنصلية</div>
+  <div class="p el" data-d="1.6">توزيع علني بحضور أفراد الجالية</div>
+  <div class="h2 el gold" data-d="2.8">مكرمة إنسانية واجتماعية لا تخضع لأي اعتبارات سياسية أو حزبية أو انتخابية</div>`));
+
+// 14 — الرسالة
+add(10, imgScene('portrait.jpg','port', `
+  <div class="quote el" data-d="0.3">إن المناصب قد تُمنح،<br><span class="gold">لكن المكانة تُكتسب.</span></div>
+  <div class="rule el" data-d="1.8"></div>
+  <div class="p el" data-d="2.2">رسالة إلى كل موظف يبدأ من أول الطريق، وإلى كل شاب يعتقد أن غياب الواسطة يغلق أبواب المستقبل.</div>`));
+
+// 15 — الخاتمة
+add(9, plainScene(`
+  <div class="sub el" data-d="0.3" style="font-size:46px">فهنيئًا لمن جعل من العمل سيرة، ومن الصدق طريقًا، ومن الأمانة مبدأ</div>
+  <div class="big el" data-d="1.8" style="font-size:120px">توشّح أحدهم…</div>
+  <div class="sub el gold" data-d="3.2">فاستحق أن تُروى حكايته</div>`));
+
+// build
+const stage = document.getElementById('stage');
+let t0 = 0;
+for (const s of S) {
+  s.start = t0; t0 += s.dur;
+  const d = document.createElement('div'); d.className = 'scene'; d.innerHTML = s.html; stage.appendChild(d); s.el = d;
+  s.els = [...d.querySelectorAll('.el')].map(e => ({e, d:+e.dataset.d}));
+  s.kb = d.querySelector('.kb'); s.nums = [...d.querySelectorAll('[data-count]')];
+}
+window.TOTAL = t0;
+const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x,0),1), 3);
+const XF = 0.7;
+window.setT = t => {
+  S.forEach((s, i) => {
+    const lt = t - s.start;
+    let o = 0;
+    if (lt > -XF && lt < s.dur + XF) {
+      o = Math.min(1, (lt + (i ? XF : 0)) / XF);          // fade in (first scene fades from black)
+      if (i < S.length - 1) o = Math.min(o, (s.dur - lt + XF) / XF);
+      else o = Math.min(o, (s.dur - lt) / 1.2);           // last fades to black
+      o = Math.max(0, Math.min(1, o));
+    }
+    s.el.style.opacity = o; s.el.style.display = o > 0 ? 'block' : 'none';
+    if (!o) return;
+    const p = Math.max(0, lt) / s.dur;
+    if (s.kb) s.kb.style.transform = `scale(${(+s.kb.dataset.s) * (1.02 + 0.10 * p)}) translate(${(i % 2 ? -1 : 1) * 14 * p}px, ${-8 * p}px)`;
+    s.els.forEach(({e, d}) => { const k = ease((lt - d) / 0.7); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * 30}px)`; });
+    s.nums.forEach(n => { const st = s.els.find(x => x.e.contains(n)); const k = ease((lt - st.d) / 1.5);
+      n.textContent = (n.dataset.pre || '') + Math.round(k * +n.dataset.count); });
+  });
+};
+setT(0);
+</script>
+</body>
+</html>
